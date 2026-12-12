@@ -1,0 +1,424 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --crema: #fff8e7;
+  /* ============================================================
+     TOKEN DI COLORE — sistema semantico (skill ui-color-palette,
+     applicata manualmente: il server MCP ui-color-palette NON è
+     disponibile in questo ambiente, quindi niente get_palette /
+     get_color_system / generate_code: scale e token sono costruiti
+     qui a mano con gli stessi principi e verificati con audit
+     contrasto WCAG 2.2 AA in docs/PALETTE.md).
+     Strategia A della skill (primitive modes): i temi chiaro/scuro
+     vivono a livello primitivo (--c-*); i token semantici hanno UN
+     solo binding e non cambiano tra i temi, tranne surface/content
+     che invertono via primitive.
+     Palette mediterranea/adriatica, niente arcobaleno.
+     Scala per famiglia (500 = base): 50/100/200/300/400 chiari,
+     600/700/800/900 scuri, generati a tinta/saturazione costanti
+     variando solo la luminosità (vedi docs/PALETTE.md).
+     ============================================================ */
+  /* Primitivi (triplette RGB: Tailwind le usa con <alpha-value>;
+     l'editor colori dell'admin le sovrascrive da Impostazioni → Aspetto). */
+  --c-sole: 255 197 61;
+  --c-corallo: 255 107 74;
+  --c-arancio: 232 93 61;
+  --c-mare: 11 79 108;
+  --c-turchese: 20 145 155;
+  --c-cielo: 191 230 232;
+  --c-sabbia: 242 231 213;
+  --c-foglia: 74 124 89;
+  --c-inchiostro: 18 50 64;
+  --c-crema: 255 248 231;
+  /* Varianti scure "sicure per il testo": bianco su di esse passa AA
+     (audit in docs/PALETTE.md). Da usare SEMPRE quando sopra c'è testo
+     bianco; i colori base corallo/turchese/arancio NON reggono testo
+     bianco (2,82 / 3,78 / 3,46 : 1). */
+  --c-mare-700: 15 108 148;
+  --c-turchese-700: 13 122 134;
+  --c-corallo-700: 180 67 42;
+  --c-arancio-700: 146 41 17;
+  --c-foglia-700: 61 102 73;
+  /* --- Token semantici: ruolo x stato (skill build-color-system) --- */
+  /* brand: mare 500 / hover mare-700 / active mare-800; testo: bianco */
+  --t-brand: var(--c-mare);
+  --t-brand-hover: var(--c-mare-700);
+  --t-brand-active: 11 81 111;
+  /* accent: sole 500; testo SEMPRE inchiostro (bianco su sole = 1,58:1) */
+  --t-accent: var(--c-sole);
+  --t-accent-hover: var(--c-corallo-700);
+  /* danger: corallo-700 (bianco 5,56:1); hover corallo-800 */
+  --t-danger: var(--c-corallo-700);
+  --t-danger-hover: 158 59 34;
+  /* success: foglia 500 (bianco 4,86:1); hover foglia-700 */
+  --t-success: var(--c-foglia);
+  --t-success-hover: var(--c-foglia-700);
+  /* neutral: inchiostro; testo secondario inchiostro al 70% */
+  --t-neutral: var(--c-inchiostro);
+  /* --- Token semantici: surface x content (skill build-color-system) --- */
+  --t-surface: var(--c-crema);
+  --t-surface-raised: 255 255 255;
+  --t-surface-sunken: var(--c-sabbia);
+  --t-content: var(--c-inchiostro);
+  --t-content-inverse: 255 255 255;
+}
+
+/* ---------- Modalità scura (primitive modes, Strategia A):
+   si invertono SOLO i primitivi di superficie/contenuto; i token
+   semantici brand/danger/success restano gli stessi (il bianco su
+   mare-500, corallo-700 e foglia-500 passa AA anche su sfondo scuro). ---------- */
+html.dark {
+  --c-crema: 13 30 38;
+  --c-inchiostro: 233 241 243;
+  --c-sabbia: 28 50 61;
+  --c-cielo: 26 66 76;
+  --t-surface-raised: 24 46 56;
+  --t-surface-sunken: 28 50 61;
+}
+/* Testo colorato in modalità scura: i colori base (mare, turchese, ecc.)
+   su sfondo scuro non passano (es. mare su #0D1E26 = 1,91:1). In dark
+   i testi colorati usano i toni chiari 300 della scala (contrasto > 9:1
+   sullo sfondo scuro). Vale solo per il testo; gli sfondi pieni restano
+   quelli dei token (bianco su mare-500 = 8,94:1 anche in dark). */
+html.dark .text-mare { color: #90d6f4; }
+html.dark .text-turchese { color: #5ce0ea; }
+html.dark .text-foglia { color: #8cba9a; }
+html.dark .text-corallo { color: #ff9b85; }
+html.dark .text-danger { color: #ff9b85; }
+html.dark .text-sole { color: #ffda85; }
+html.dark body {
+  background-image: radial-gradient(rgba(20, 145, 155, 0.16) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(255, 197, 61, 0.14) 1.5px, transparent 1.5px);
+}
+html.dark .card {
+  background-color: rgb(24 46 56);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
+}
+html.dark .input {
+  background-color: rgb(24 46 56);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgb(var(--c-inchiostro));
+}
+html.dark .btn-ghost {
+  background-color: rgb(24 46 56);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+html.dark .hero-mare {
+  background: linear-gradient(115deg, #0f2833 0%, #14384a 55%, #155e6b 100%);
+}
+html.dark .mi-skeleton {
+  background: linear-gradient(90deg, #1d3a47 25%, #274b5c 50%, #1d3a47 75%);
+}
+
+/* ---------- Pulsante "disattiva animazioni": ferma tutto ---------- */
+html.no-anim .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+html.no-anim *,
+html.no-anim *::before,
+html.no-anim *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  @apply bg-crema text-inchiostro font-sans antialiased;
+  /* Sfondo sabbia con pois mare/sole molto tenui: due colori,  */
+  background-image: radial-gradient(#14919b1f 1.5px, transparent 1.5px),
+    radial-gradient(#ffc53d2e 1.5px, transparent 1.5px);
+  background-size: 72px 72px, 96px 96px;
+  background-position: 0 0, 24px 36px;
+}
+
+/* ---------- Hero e barra mare (max 3 colori) ---------- */
+@layer components {
+  .hero-mare {
+    /* Sabbia chiara -> turchese chiaro: cielo di mare, testo scuro leggibile. */
+    background: linear-gradient(115deg, #fff8e7 0%, #f2e7d5 45%, #cfeeea 100%);
+  }
+  .sea-bar {
+    background: linear-gradient(90deg, #0b4f6c, #14919b 55%, #ffc53d);
+  }
+  .card-colorata {
+    @apply card;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card-colorata:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px -12px rgba(18, 50, 64, 0.28);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 font-bold transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    /* Hover: corallo-700 (token danger) con testo bianco = 5,56:1 AA.
+       Il corallo base con testo bianco era 2,82:1 (audit PALETTE.md). */
+    @apply btn bg-sole text-inchiostro hover:bg-danger hover:text-white;
+    box-shadow: 0 6px 0 #b4432a;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 6px 0 #0b4f6c;
+  }
+  .btn-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #0b4f6c;
+  }
+  .btn-secondary {
+    @apply btn bg-mare text-white hover:bg-turchese;
+    box-shadow: 0 6px 0 #14919b;
+  }
+  .btn-ghost {
+    @apply btn bg-white text-inchiostro border-2 border-inchiostro/10 hover:border-inchiostro/30;
+  }
+  .card {
+    @apply bg-white rounded-4xl shadow-lg shadow-inchiostro/5 border border-inchiostro/5 p-6;
+  }
+  .input {
+    @apply w-full min-h-[44px] rounded-2xl border-2 border-inchiostro/10 bg-white px-4 py-3 outline-none focus:border-turchese focus:ring-2 focus:ring-turchese/40;
+  }
+  .label {
+    @apply block text-sm font-bold mb-1.5;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
+  }
+}
+
+/* ---------- Reveal on scroll ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  /* Niente will-change qui: con 27+ reveal in pagina teneva in vita
+     troppi layer del compositore (pesante su mobile, vedi PALETTE.md). */
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.16s; }
+.reveal-delay-3 { transition-delay: 0.24s; }
+
+/* ---------- Keyframes SVG / decorazioni ---------- */
+@keyframes festival-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-14px) rotate(3deg); }
+}
+@keyframes festival-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes festival-wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes festival-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes festival-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes festival-morph {
+  0%, 100% { border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%; }
+  50% { border-radius: 58% 42% 45% 55% / 55% 58% 42% 45%; }
+}
+@keyframes festival-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes festival-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+@layer utilities {
+  .animate-float { animation: festival-float 6s ease-in-out infinite; }
+  .animate-float-slow { animation: festival-float 9s ease-in-out infinite; }
+  .animate-bob { animation: festival-bob 3.5s ease-in-out infinite; }
+  .animate-wiggle { animation: festival-wiggle 2.8s ease-in-out infinite; }
+  .animate-spin-slow { animation: festival-spin 14s linear infinite; }
+  .animate-twinkle { animation: festival-twinkle 2.4s ease-in-out infinite; }
+  .animate-morph { animation: festival-morph 10s ease-in-out infinite; }
+  .animate-wave { animation: festival-wave 12s linear infinite; }
+  .animate-dash { animation: festival-dash 1.2s linear infinite; }
+  .delay-100 { animation-delay: 0.4s; }
+  .delay-200 { animation-delay: 0.8s; }
+  .delay-300 { animation-delay: 1.2s; }
+  .delay-500 { animation-delay: 1.8s; }
+}
+
+/* ---------- Micro-interazioni (palette mediterranea: mare, turchese, sabbia,
+   corallo, giallo sole — mai arcobaleno) ---------- */
+@keyframes mi-pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes mi-confetti-fall {
+  0% { transform: translateY(-8px) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(120px) rotate(540deg) scale(0.7); opacity: 0; }
+}
+@keyframes mi-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes mi-shake-x {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-9px); }
+  30% { transform: translateX(8px); }
+  45% { transform: translateX(-6px); }
+  60% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+  90% { transform: translateX(2px); }
+}
+@keyframes mi-dissolve-out {
+  to { opacity: 0; transform: scale(0.94) translateY(2px); filter: blur(2px); }
+}
+@keyframes mi-skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes mi-shimmer-text {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+@keyframes mi-sheen-sweep {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  55%, 100% { transform: translateX(230%) skewX(-18deg); }
+}
+@keyframes mi-blob-morph {
+  0%, 100% { border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; transform: rotate(0deg) scale(1); }
+  50% { border-radius: 58% 42% 44% 56% / 44% 58% 42% 56%; transform: rotate(8deg) scale(1.06); }
+}
+@keyframes mi-toast-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes mi-toast-out {
+  to { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+@keyframes mi-like-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+@keyframes mi-gooey-pop {
+  0% { transform: scale(0.4) translateY(10px); opacity: 0; }
+  70% { transform: scale(1.12) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@layer components {
+  /* 2. Number pop-in */
+  .mi-pop-in { animation: mi-pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  /* 4. Confetti */
+  .mi-confetti-piece { position: absolute; top: -6px; animation: mi-confetti-fall 1.15s ease-in forwards; }
+  /* 7/20. Success check + checkbox: il tratto si disegna */
+  .mi-check-circle { stroke-dasharray: 166; stroke-dashoffset: 166; animation: mi-check-draw 0.5s ease forwards; }
+  .mi-check-mark { stroke-dasharray: 48; stroke-dashoffset: 48; animation: mi-check-draw 0.35s ease 0.4s forwards; }
+  /* 10. Error shake */
+  .mi-shake { animation: mi-shake-x 0.5s ease; }
+  /* 11. Input clear: il testo si dissolve prima di sparire */
+  .mi-dissolving { animation: mi-dissolve-out 0.22s ease forwards; }
+  /* 12. Skeleton loader */
+  .mi-skeleton {
+    background: linear-gradient(90deg, #f2e7d5 25%, #ffffff 50%, #f2e7d5 75%);
+    background-size: 200% 100%;
+    animation: mi-skeleton-shimmer 1.4s linear infinite;
+  }
+  /* 14. Shimmer text: solo mare → turchese-700, niente arcobaleno.
+     Il turchese base sul crema era 3,78:1; il 700 è 4,78:1 (AA). */
+  .mi-shimmer-text {
+    background: linear-gradient(90deg, #0b4f6c 0%, #0d7a86 35%, #0b4f6c 70%, #0d7a86 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: mi-shimmer-text 4s linear infinite;
+  }
+  /* 15. Organic shimmer: brillio organico (blob che respira + luce che scorre) */
+  .mi-organic-shimmer { position: relative; overflow: hidden; isolation: isolate; }
+  .mi-organic-shimmer::before {
+    content: ""; position: absolute; inset: auto -10% -45% -10%; height: 90%;
+    background: radial-gradient(ellipse at center, rgba(255, 197, 61, 0.35), rgba(20, 145, 155, 0.22) 55%, transparent 75%);
+    animation: mi-blob-morph 9s ease-in-out infinite; z-index: 0; pointer-events: none;
+  }
+  .mi-organic-shimmer::after {
+    content: ""; position: absolute; top: -20%; bottom: -20%; width: 34%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    animation: mi-sheen-sweep 4.5s ease-in-out infinite; z-index: 0; pointer-events: none;
+  }
+  .mi-organic-shimmer > * { position: relative; z-index: 1; }
+  /* 17. Toast */
+  .mi-toast-in { animation: mi-toast-in 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+  .mi-toast-out { animation: mi-toast-out 0.25s ease both; }
+  /* 18. Like pop */
+  .mi-like-pop { animation: mi-like-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  /* 5. Gooey plus: le azioni spuntano con un rimbalzo */
+  .mi-gooey-item { animation: mi-gooey-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  /* 9. Card stack: il mazzo si apre all'hover (o al tap su mobile) */
+  .mi-card-stack .mi-stack-card { transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.3s ease; }
+  .mi-card-stack:hover .mi-stack-card:nth-child(1),
+  .mi-card-stack.mi-stack-open .mi-stack-card:nth-child(1) { transform: translate(-38%, 4%) rotate(-9deg); }
+  .mi-card-stack:hover .mi-stack-card:nth-child(2),
+  .mi-card-stack.mi-stack-open .mi-stack-card:nth-child(2) { transform: translate(0, -10%) rotate(0deg); }
+  .mi-card-stack:hover .mi-stack-card:nth-child(3),
+  .mi-card-stack.mi-stack-open .mi-stack-card:nth-child(3) { transform: translate(38%, 4%) rotate(9deg); }
+  /* 13. Text reveal: parole che salgono una dopo l'altra */
+  .mi-word { display: inline-block; opacity: 0; transform: translateY(0.6em); transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1); }
+  .mi-word.is-visible { opacity: 1; transform: translateY(0); }
+  /* 19. Learn more: la riga si allunga e la freccia scivola */
+  .mi-learn-more .mi-learn-arrow { transition: transform 0.25s ease; }
+  .mi-learn-more:hover .mi-learn-arrow { transform: translateX(6px); }
+  .mi-learn-more .mi-learn-line { transition: width 0.3s ease; }
+  .mi-learn-more:hover .mi-learn-line { width: 100%; }
+}
+
+/* ---------- Prestazioni mobile: le animazioni decorative infinite
+   (hero: ~11 contemporanee) sono la causa principale di scatti e
+   surriscaldamento su telefono. Sotto 768px vengono spente: restano
+   reveal allo scroll e micro-interazioni attivate dall'utente, che
+   sono transform/opacity e partono solo su gesto. ---------- */
+@media (max-width: 767px) {
+  .animate-float, .animate-float-slow, .animate-bob, .animate-wiggle,
+  .animate-twinkle, .animate-morph, .animate-wave, .animate-dash,
+  .animate-spin-slow, .mi-organic-shimmer::before, .mi-organic-shimmer::after,
+  .mi-shimmer-text {
+    animation: none !important;
+  }
+}
+
+/* ---------- Accessibilità: niente animazioni se l'utente le ha disattivate ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

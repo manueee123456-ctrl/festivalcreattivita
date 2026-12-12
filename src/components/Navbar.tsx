@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogoMark } from "@/components/FestivalArt";
+import ThemeToggles from "@/components/ThemeToggles";
+
+type Role = "user" | "admin" | "controllore" | "helper";
+type Me = { id: number; nome: string; cognome: string; email: string; role: Role };
+
+const STAFF: Role[] = ["admin", "controllore", "helper"];
+
+export default function Navbar() {
+  const [me, setMe] = useState<Me | null>(null);
+  const [open, setOpen] = useState(false);
+  const [radioNuovi, setRadioNuovi] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setMe(d?.user ?? null))
+      .catch(() => setMe(null));
+  }, [pathname]);
+
+  // Notifica Staff Radio: se c'è un messaggio più recente dell'ultima visita alla radio.
+  useEffect(() => {
+    if (!me || !STAFF.includes(me.role)) {
+      setRadioNuovi(false);
+      return;
+    }
+    let stop = false;
+    async function check() {
+      try {
+        const res = await fetch("/api/radio?latest=1");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (stop || !data.latestAt) return;
+        const visto = localStorage.getItem("creattivita_radio_visto");
+        setRadioNuovi(!visto || new Date(data.latestAt).getTime() > new Date(visto).getTime());
+      } catch {
+        /* radio non disponibile */
+      }
+    }
+    check();
+    const t = window.setInterval(check, 30000);
+    return () => {
+      stop = true;
+      window.clearInterval(t);
+    };
+  }, [me, pathname]);
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setMe(null);
+    router.push("/");
+    router.refresh();
+  }
+
+  const link = "px-3 py-2.5 rounded-full font-bold hover:bg-white/70 dark:hover:bg-white/10 min-h-[44px] inline-flex items-center";
+  const close = () => setOpen(false);
+  const isStaff = me ? STAFF.includes(me.role) : false;
+  const isController = me?.role === "admin" || me?.role === "controllore";
+  return (
+    <header className="sticky top-0 z-50 bg-crema/95 backdrop-blur border-b border-inchiostro/10">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
+        <Link href="/" className="flex min-w-0 items-center gap-2" onClick={close}>
+          <span className="animate-wiggle inline-block shrink-0"><LogoMark className="h-9 w-9 sm:h-10 sm:w-10" /></span>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate font-display text-xl font-bold sm:text-2xl">
+              Crea<span className="text-danger">tt</span>iv<span className="text-mare">ità</span>
+            </span>
+            <span className="block truncate text-[11px] font-bold text-mare sm:text-xs">Miramare · Rimini · 2–4 settembre 2027</span>
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-1">
+          <ThemeToggles />
+          <button
+            className="btn-ghost !min-h-[44px] !min-w-[44px] !px-3 !py-2 md:hidden"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? "Chiudi menu" : "Apri menu"}
+            aria-expanded={open}
+          >
+            {/* 6. Icon swap: l'icona del menu cambia con un pop */}
+            <span key={open ? "chiudi" : "apri"} className="mi-pop-in inline-block">
+              {open ? "✕" : "☰"}
+            </span>
+          </button>
+        </div>
+
+        <nav className={`${open ? "flex" : "hidden"} absolute left-0 right-0 top-full max-h-[calc(100dvh-64px)] flex-col items-stretch gap-1 overflow-y-auto border-b border-inchiostro/10 bg-crema p-4 shadow-lg md:static md:flex md:max-h-none md:flex-row md:items-center md:gap-1 md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none`}>
+          <Link className={link} href="/workshops" onClick={close}>Laboratori</Link>
+          <Link className={link} href="/mappa" onClick={close}>Mappa</Link>
+          <Link className={link} href="/#luoghi" onClick={close}>Luoghi</Link>
+          <Link className={link} href="/#eventi" onClick={close}>Eventi speciali</Link>
+          <Link className={link} href="/sponsor" onClick={close}>Sponsor</Link>
+          <Link className={link} href="/diario" onClick={close}>Diario</Link>
+          <Link className={link} href="/valigia" onClick={close}>Valigia</Link>
+          {me ? (
+            <>
+              <Link className={link} href="/mie-prenotazioni" onClick={close}>Le mie prenotazioni</Link>
+              {isStaff && (
+                <Link className={link} href="/radio" onClick={close}>
+                  📻 Staff Radio
+                  {radioNuovi && (
+                    <span className="ml-1 inline-block h-2.5 w-2.5 rounded-full bg-corallo" aria-label="Nuovi messaggi" title="Nuovi messaggi nella Staff Radio" />
+                  )}
+                </Link>
+              )}
+              {isController && <Link className={link} href="/controllore" onClick={close}>Controlli accessi</Link>}
+              {me.role === "admin" && <Link className={link} href="/admin" onClick={close}>Admin</Link>}
+              <span className="px-3 py-2 text-sm font-bold">Ciao, {me.nome} 👋</span>
+              <button className="btn-ghost !py-2" onClick={logout}>Esci</button>
+            </>
+          ) : (
+            <>
+              <Link className="btn-ghost !py-2" href="/login" onClick={close}>Accedi</Link>
+              <Link className="btn-primary !py-2" href="/register" onClick={close}>Iscriviti gratis</Link>
+            </>
+          )}
+        </nav>
+      </div>
+    </header>
+  );
+}
