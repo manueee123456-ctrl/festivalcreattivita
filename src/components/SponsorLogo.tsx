@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { resolveSponsorLogo } from "@/lib/sponsor-logos-data";
 
 /**
  * Logo di uno sponsor/patrocinio su sfondo bianco (come nel vecchio sito).
@@ -17,8 +18,11 @@ export default function SponsorLogo({
   heightClass?: string;
 }) {
   const [failed, setFailed] = useState(false);
+  // I loghi in /sponsor-logos/*.webp sono incorporati in sponsor-logos-data.ts
+  // (data URI), così si vedono anche se i file .webp non sono nel repo.
+  const src = resolveSponsorLogo(logoUrl);
 
-  if (!logoUrl || failed) {
+  if (!src || failed) {
     return (
       <div
         className={`flex ${heightClass} items-center justify-center rounded-xl bg-white px-3 text-center`}
@@ -36,7 +40,7 @@ export default function SponsorLogo({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={logoUrl}
+        src={src}
         alt={`Logo ${nome}`}
         loading="lazy"
         onError={() => setFailed(true)}
