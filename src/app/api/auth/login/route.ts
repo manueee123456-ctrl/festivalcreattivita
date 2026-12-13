@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, users } from "@/db";
-import { setSessionCookie, signToken, verifyPassword } from "@/lib/auth";
+import { DUMMY_PASSWORD_HASH, setSessionCookie, signToken, verifyPassword } from "@/lib/auth";
+import { rateLimitOr429 } from "@/lib/rate-limit";
 
 const Body = z.object({
   email: z.string().trim().toLowerCase().email("Inserisci un indirizzo email valido."),
@@ -17,10 +18,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dati non validi." }, { status: 400 });
     }
     const { email, password } = parsed.data;
+    const limited = rateLimitOr429(req, "login", email, 10, 15 * 60 * 1000);
+    if (limited) return limited;
 
     const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
     const user = rows[0];
-    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    // bcrypt anche se l'utente non esiste: niente enumerazione via timing.
+    const passwordOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+    if (!user || !passwordOk) {
       return NextResponse.json({ error: "Email o password non corretti." }, { status: 401 });
     }
 

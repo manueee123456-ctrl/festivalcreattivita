@@ -5,15 +5,17 @@ import { db, workshops } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 
 const WorkshopBody = z.object({
-  titolo: z.string().trim().min(3, "Il titolo è obbligatorio."),
-  descrizione: z.string().trim().default(""),
+  titolo: z.string().trim().min(3, "Il titolo è obbligatorio.").max(160),
+  descrizione: z.string().trim().max(3000).default(""),
   categoria: z.string().trim().min(2, "La categoria è obbligatoria."),
   luogo: z.string().trim().min(2, "Il luogo è obbligatorio."),
-  dataOra: z.string().min(10, "Data e ora obbligatorie."),
+  dataOra: z.string().min(10, "Data e ora obbligatorie.").refine((v) => !Number.isNaN(Date.parse(v)), { message: "Data e ora non valide." }),
   postiTotali: z.number().int().min(1, "I posti totali devono essere almeno 1."),
   postiDisponibili: z.number().int().min(0).optional(),
   /** Se true, la prenotazione online è disattivata: solo telefono (opzione admin). */
   phoneOnly: z.boolean().optional(),
+}).refine((d) => d.postiDisponibili === undefined || d.postiDisponibili <= d.postiTotali, {
+  message: "I posti disponibili non possono superare i posti totali.",
 });
 
 /**
@@ -28,9 +30,12 @@ export async function GET(req: NextRequest) {
     const luogo = q.get("luogo");
 
     const conditions = [];
+    if (giorno && !/^\d{4}-\d{2}-\d{2}$/.test(giorno)) {
+      return NextResponse.json({ error: "Parametro giorno non valido (YYYY-MM-DD)." }, { status: 400 });
+    }
     if (giorno) {
       conditions.push(
-        and(gte(workshops.dataOra, `${giorno}T00:00:00`), lte(workshops.dataOra, `${giorno}T23:59:59`)),
+        and(gte(workshops.dataOra, `${giorno}T00:00:00`), lte(workshops.dataOra, `${giorno}T23:59:59.999`)),
       );
     }
     if (categoria) conditions.push(eq(workshops.categoria, categoria));

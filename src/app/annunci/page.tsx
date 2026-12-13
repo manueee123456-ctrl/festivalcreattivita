@@ -18,8 +18,8 @@ const BADGE_STYLE: Record<string, string> = {
 
 const BADGE_LABEL: Record<string, string> = {
   info: "ℹ️ Info",
-  avviso: "⚠️ Avviso",
-  ok: "✅ Buona notizia",
+  avviso: "Avviso",
+  ok: "Buona notizia",
 };
 
 export default async function AnnunciPage() {
@@ -33,7 +33,7 @@ export default async function AnnunciPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <Reveal>
-        <h1 className="font-display text-4xl font-bold">📢 Bacheca annunci</h1>
+        <h1 className="font-display text-4xl font-bold">Bacheca annunci</h1>
         <p className="mt-2 text-inchiostro/70">
           Avvisi, informazioni e buone notizie dal festival: controlla qui prima di partire.
         </p>
@@ -47,7 +47,7 @@ export default async function AnnunciPage() {
               <article className="card">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`badge ${BADGE_STYLE[a.badge] ?? BADGE_STYLE.info}`}>{BADGE_LABEL[a.badge] ?? a.badge}</span>
-                  <span className="text-xs text-inchiostro/60">
+                  <span className="text-xs text-inchiostro/70">
                     {new Date(a.createdAt).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                   </span>
                 </div>

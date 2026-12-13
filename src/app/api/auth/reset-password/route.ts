@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, users } from "@/db";
 import { hashPassword, validatePassword } from "@/lib/auth";
 import { verifyOtp } from "@/lib/otp";
+import { rateLimitOr429 } from "@/lib/rate-limit";
 
 const Body = z.object({
   email: z.string().trim().toLowerCase().email("Inserisci un indirizzo email valido."),
@@ -20,6 +21,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dati non validi." }, { status: 400 });
     }
     const { email, code, password } = parsed.data;
+    const limited = rateLimitOr429(req, "reset-otp", email, 10, 15 * 60 * 1000);
+    if (limited) return limited;
 
     const pwError = validatePassword(password);
     if (pwError) return NextResponse.json({ error: pwError }, { status: 400 });
@@ -33,7 +36,7 @@ export async function POST(req: NextRequest) {
 
     await db
       .update(users)
-      .set({ passwordHash: await hashPassword(password) })
+      .set({ passwordHash: await hashPassword(password), tokenVersion: sql`${users.tokenVersion} + 1` })
       .where(eq(users.id, user.id));
 
     return NextResponse.json({ message: "Password aggiornata. Ora puoi accedere." });

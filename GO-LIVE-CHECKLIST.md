@@ -1,8 +1,40 @@
 # Creattività — checklist per andare online
 
+## Aggiornamento 2026-12-13 (stato attuale)
+
+- Scelta fatta: **B — sostituzione diretta** del repo
+  `manueee123456-ctrl/festivalcreattivita` (commit `18cdc0c7` + correzione
+  loghi `e48fd2a2`); il vecchio sito non è più nel repo.
+- Verificato il 2026-12-13 alle 14:41 CET: https://festivalcreattivita.netlify.app/
+  risponde con la pagina 404 standard di Netlify ("Page not found"), quindi
+  il nuovo sito **non è ancora online**. L'ultimo deploy noto (2026-12-12 sera)
+  era stato saltato per "account credit usage exceeded".
+- Palette: mediterranea ripristinata (sole, corallo, mare, turchese, sabbia,
+  crema) in demo e codice Next.js; la palette blu/grigio è stata scartata.
+
+### Sequenza per sbloccare (un solo deploy, per non sprecare crediti)
+
+1. Su Netlify controllare crediti/minuti di build e data di reset del piano.
+2. Prima di far partire un nuovo deploy, aggiungere le 5 variabili mancanti
+   (già presenti: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BREVO_API_KEY`):
+   `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`, `JWT_SECRET`, `ADMIN_PASSWORD`,
+   `NEXT_PUBLIC_APP_URL=https://festivalcreattivita.netlify.app`.
+   (`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` è opzionale.)
+3. Caricare da GitHub web in `public/audio/` i 4 mp3 con questi nomi esatti,
+   in un unico commit: `feeling-happy-ahjay-stelino.mp3`,
+   `lets-play-africa-michael-ramir.mp3`, `one-more-dance-arulo.mp3`,
+   `classical-vibes-2-grigoriy-nuzhny.mp3`.
+4. Solo dopo 2 e 3: un unico redeploy su Netlify, poi smoke test
+   (home, Sponsor con i 14 loghi, login admin, prenotazione, email Brevo).
+5. Alternativa se i crediti Netlify sono fermi a lungo: anteprima su Vercel
+   importando lo stesso repo con le stesse variabili (il README la prevede);
+   l'URL però cambia, `festivalcreattivita.netlify.app` resta su Netlify.
+6. Ruotare il token Netlify passato in chat il 2026-12-12.
+
+---
+
 Preparata il 2026-12-12 dopo l'implementazione delle funzionalità approvate.
-Stato: **non ancora pubblicato**. Nessun push GitHub e nessun deploy Netlify
-sono stati fatti da questa checklist.
+Stato originale: **non ancora pubblicato** (superato dall'aggiornamento sopra).
 
 ## Verificato nel progetto locale (2026-12-12)
 

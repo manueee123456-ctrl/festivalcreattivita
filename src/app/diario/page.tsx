@@ -126,7 +126,7 @@ export default function DiarioPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">📖 Diario del festival</h1>
+      <h1 className="font-display text-4xl font-bold">Diario del festival</h1>
       <p className="mt-2 text-inchiostro/70">
         Segna le attività che hai fatto e le tue note: il diario resta sul tuo dispositivo
         (non viene inviato a nessuno) e puoi esportarlo quando vuoi.
@@ -149,7 +149,7 @@ export default function DiarioPage() {
               {workshops.map((w) => (
                 <option key={w.id} value={w.titolo}>{w.titolo}</option>
               ))}
-              <option value="__libera__">✏️ Altra attività (scrivi tu)</option>
+              <option value="__libera__">Altra attività (scrivi tu)</option>
             </select>
           </label>
         </div>
@@ -169,7 +169,7 @@ export default function DiarioPage() {
       <div className="mt-6 flex flex-wrap gap-2">
         <button className="btn-ghost" onClick={esportaTxt} disabled={voci.length === 0}>⬇️ Esporta in .txt</button>
         <button className="btn-ghost" onClick={esportaJson} disabled={voci.length === 0}>⬇️ Esporta in .json</button>
-        <Link href="/backstage" className="btn-ghost">🔐 Vai al Backstage segreto →</Link>
+        <Link href="/backstage" className="btn-ghost">Vai al Backstage segreto →</Link>
       </div>
 
       {voci.length === 0 ? (
@@ -186,7 +186,7 @@ export default function DiarioPage() {
                   <p className="text-sm font-bold text-mare">
                     {new Date(`${v.data}T12:00:00`).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}
                   </p>
-                  <h3 className={`font-bold text-lg ${v.fatto ? "" : "text-inchiostro/50 line-through"}`}>{v.attivita}</h3>
+                  <h3 className={`font-bold text-lg ${v.fatto ? "" : "text-inchiostro/70 line-through"}`}>{v.attivita}</h3>
                   {v.nota && <p className="mt-1 text-sm text-inchiostro/75 whitespace-pre-wrap">{v.nota}</p>}
                 </div>
                 <button
@@ -200,7 +200,7 @@ export default function DiarioPage() {
               </div>
               <label className="mt-3 flex items-center gap-2 text-sm font-bold">
                 <input type="checkbox" checked={v.fatto} onChange={() => toggleFatto(v.id)} className="h-5 w-5 accent-[#0D7A86]" />
-                {v.fatto ? "Fatta ✓" : "Segna come fatta"}
+                {v.fatto ? "Fatta " : "Segna come fatta"}
               </label>
             </article>
           ))}

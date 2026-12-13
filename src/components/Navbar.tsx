@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LogoMark } from "@/components/FestivalArt";
+import { LOGO_FESTIVAL_DATA_URI } from "@/lib/logo-data";
 import ThemeToggles from "@/components/ThemeToggles";
+import { Menu, Radio, X } from "lucide-react";
 
 type Role = "user" | "admin" | "controllore" | "helper";
 type Me = { id: number; nome: string; cognome: string; email: string; role: Role };
@@ -59,7 +60,7 @@ export default function Navbar() {
     router.refresh();
   }
 
-  const link = "px-3 py-2.5 rounded-full font-bold hover:bg-white/70 dark:hover:bg-white/10 min-h-[44px] inline-flex items-center";
+  const link = "px-3 py-2.5 rounded-full font-bold hover:bg-surface-raised min-h-[44px] inline-flex items-center";
   const close = () => setOpen(false);
   const isStaff = me ? STAFF.includes(me.role) : false;
   const isController = me?.role === "admin" || me?.role === "controllore";
@@ -67,10 +68,10 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 bg-crema/95 backdrop-blur border-b border-inchiostro/10">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
         <Link href="/" className="flex min-w-0 items-center gap-2" onClick={close}>
-          <span className="animate-wiggle inline-block shrink-0"><LogoMark className="h-9 w-9 sm:h-10 sm:w-10" /></span>
+          <img src={LOGO_FESTIVAL_DATA_URI} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full bg-white object-contain" />
           <span className="min-w-0 leading-tight">
             <span className="block truncate font-display text-xl font-bold sm:text-2xl">
-              Crea<span className="text-danger">tt</span>iv<span className="text-mare">ità</span>
+              Festival <span className="text-danger">Creattività</span>
             </span>
             <span className="block truncate text-[11px] font-bold text-mare sm:text-xs">Miramare · Rimini · 2–4 settembre 2027</span>
           </span>
@@ -85,8 +86,8 @@ export default function Navbar() {
             aria-expanded={open}
           >
             {/* 6. Icon swap: l'icona del menu cambia con un pop */}
-            <span key={open ? "chiudi" : "apri"} className="mi-pop-in inline-block">
-              {open ? "✕" : "☰"}
+            <span key={open ? "chiudi" : "apri"} className="mi-pop-in inline-flex">
+              {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
             </span>
           </button>
         </div>
@@ -101,10 +102,11 @@ export default function Navbar() {
           <Link className={link} href="/valigia" onClick={close}>Valigia</Link>
           {me ? (
             <>
+              <span className="px-3 pt-3 text-xs font-bold uppercase tracking-wide text-inchiostro/70 md:hidden">La tua area</span>
               <Link className={link} href="/mie-prenotazioni" onClick={close}>Le mie prenotazioni</Link>
               {isStaff && (
                 <Link className={link} href="/radio" onClick={close}>
-                  📻 Staff Radio
+                  <Radio className="mr-1.5 h-4 w-4" aria-hidden /> Staff Radio
                   {radioNuovi && (
                     <span className="ml-1 inline-block h-2.5 w-2.5 rounded-full bg-corallo" aria-label="Nuovi messaggi" title="Nuovi messaggi nella Staff Radio" />
                   )}
@@ -112,7 +114,7 @@ export default function Navbar() {
               )}
               {isController && <Link className={link} href="/controllore" onClick={close}>Controlli accessi</Link>}
               {me.role === "admin" && <Link className={link} href="/admin" onClick={close}>Admin</Link>}
-              <span className="px-3 py-2 text-sm font-bold">Ciao, {me.nome} 👋</span>
+              <span className="px-3 py-2 text-sm font-bold">Ciao, {me.nome}</span>
               <button className="btn-ghost !py-2" onClick={logout}>Esci</button>
             </>
           ) : (

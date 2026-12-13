@@ -4,6 +4,13 @@
 
 :root {
   --crema: #fff8e7;
+  /* Token motion unici (skill Emil Kowalski + GSAP): UI <300ms,
+     ease-out forte in entrata, mai ease-in su UI, mai scale(0). */
+  --dur-fast: 140ms;
+  --dur-ui: 200ms;
+  --dur-reveal: 480ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   /* ============================================================
      TOKEN DI COLORE — sistema semantico (skill ui-color-palette,
      applicata manualmente: il server MCP ui-color-palette NON è
@@ -157,17 +164,21 @@ body {
   }
   .card-colorata {
     @apply card;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: transform var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
   }
-  .card-colorata:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 34px -12px rgba(18, 50, 64, 0.28);
+  @media (hover: hover) and (pointer: fine) {
+    .card-colorata:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px -12px rgba(18, 50, 64, 0.28);
+    }
+    .btn:hover { transform: translateY(-2px); }
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 font-bold transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
   .btn-primary {
     /* Hover: corallo-700 (token danger) con testo bianco = 5,56:1 AA.
@@ -183,17 +194,17 @@ body {
     box-shadow: 0 2px 0 #0b4f6c;
   }
   .btn-secondary {
-    @apply btn bg-mare text-white hover:bg-turchese;
+    @apply btn bg-mare text-white hover:bg-turchese-700;
     box-shadow: 0 6px 0 #14919b;
   }
   .btn-ghost {
-    @apply btn bg-white text-inchiostro border-2 border-inchiostro/10 hover:border-inchiostro/30;
+    @apply btn bg-surface-raised text-inchiostro border-2 border-inchiostro/15 hover:border-inchiostro/40;
   }
   .card {
-    @apply bg-white rounded-4xl shadow-lg shadow-inchiostro/5 border border-inchiostro/5 p-6;
+    @apply bg-surface-raised rounded-4xl shadow-lg shadow-inchiostro/5 border border-inchiostro/10 p-6;
   }
   .input {
-    @apply w-full min-h-[44px] rounded-2xl border-2 border-inchiostro/10 bg-white px-4 py-3 outline-none focus:border-turchese focus:ring-2 focus:ring-turchese/40;
+    @apply w-full min-h-[44px] rounded-2xl border-2 border-inchiostro/15 bg-surface-raised px-4 py-3 text-inchiostro outline-none focus:border-turchese-700 focus:ring-2 focus:ring-turchese/40;
   }
   .label {
     @apply block text-sm font-bold mb-1.5;
@@ -203,21 +214,23 @@ body {
   }
 }
 
-/* ---------- Reveal on scroll ---------- */
-.reveal {
+/* ---------- Reveal on scroll ----------
+   Senza JS il contenuto è visibile: lo stato nascosto vale solo con
+   la classe `js` messa dallo script inline in layout. */
+.js .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transform: translateY(16px);
+  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
   /* Niente will-change qui: con 27+ reveal in pagina teneva in vita
      troppi layer del compositore (pesante su mobile, vedi PALETTE.md). */
 }
-.reveal.is-visible {
+.js .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
-.reveal-delay-1 { transition-delay: 0.08s; }
-.reveal-delay-2 { transition-delay: 0.16s; }
-.reveal-delay-3 { transition-delay: 0.24s; }
+.reveal-delay-1 { transition-delay: 50ms; }
+.reveal-delay-2 { transition-delay: 100ms; }
+.reveal-delay-3 { transition-delay: 150ms; }
 
 /* ---------- Keyframes SVG / decorazioni ---------- */
 @keyframes festival-float {
@@ -253,15 +266,16 @@ body {
 }
 
 @layer utilities {
-  .animate-float { animation: festival-float 6s ease-in-out infinite; }
-  .animate-float-slow { animation: festival-float 9s ease-in-out infinite; }
-  .animate-bob { animation: festival-bob 3.5s ease-in-out infinite; }
-  .animate-wiggle { animation: festival-wiggle 2.8s ease-in-out infinite; }
-  .animate-spin-slow { animation: festival-spin 14s linear infinite; }
-  .animate-twinkle { animation: festival-twinkle 2.4s ease-in-out infinite; }
-  .animate-morph { animation: festival-morph 10s ease-in-out infinite; }
+  .animate-float { animation: festival-float 3.2s var(--ease-in-out) 2; }
+  .animate-float-slow { animation: festival-float 4s var(--ease-in-out) 2; }
+  .animate-bob { animation: festival-bob 1.8s var(--ease-in-out) 3; }
+  .animate-wiggle { animation: festival-wiggle 1.4s var(--ease-in-out) 2; }
+  .animate-spin-slow { animation: festival-spin 7s var(--ease-out) 1; }
+  .animate-twinkle { animation: festival-twinkle 1.6s var(--ease-in-out) 3; }
+  .animate-morph { animation: festival-morph 5s var(--ease-in-out) 2; }
+  /* Unico movimento continuo ammesso: marquee transform-only. */
   .animate-wave { animation: festival-wave 12s linear infinite; }
-  .animate-dash { animation: festival-dash 1.2s linear infinite; }
+  .animate-dash { animation: festival-dash 1.2s linear 3; }
   .delay-100 { animation-delay: 0.4s; }
   .delay-200 { animation-delay: 0.8s; }
   .delay-300 { animation-delay: 1.2s; }
@@ -332,14 +346,14 @@ body {
   /* 2. Number pop-in */
   .mi-pop-in { animation: mi-pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
   /* 4. Confetti */
-  .mi-confetti-piece { position: absolute; top: -6px; animation: mi-confetti-fall 1.15s ease-in forwards; }
+  .mi-confetti-piece { position: absolute; top: -6px; animation: mi-confetti-fall 1.15s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
   /* 7/20. Success check + checkbox: il tratto si disegna */
-  .mi-check-circle { stroke-dasharray: 166; stroke-dashoffset: 166; animation: mi-check-draw 0.5s ease forwards; }
-  .mi-check-mark { stroke-dasharray: 48; stroke-dashoffset: 48; animation: mi-check-draw 0.35s ease 0.4s forwards; }
+  .mi-check-circle { stroke-dasharray: 166; stroke-dashoffset: 166; animation: mi-check-draw 420ms var(--ease-out) forwards; }
+  .mi-check-mark { stroke-dasharray: 48; stroke-dashoffset: 48; animation: mi-check-draw 300ms var(--ease-out) 320ms forwards; }
   /* 10. Error shake */
-  .mi-shake { animation: mi-shake-x 0.5s ease; }
+  .mi-shake { animation: mi-shake-x 420ms var(--ease-out); }
   /* 11. Input clear: il testo si dissolve prima di sparire */
-  .mi-dissolving { animation: mi-dissolve-out 0.22s ease forwards; }
+  .mi-dissolving { animation: mi-dissolve-out 180ms var(--ease-out) forwards; }
   /* 12. Skeleton loader */
   .mi-skeleton {
     background: linear-gradient(90deg, #f2e7d5 25%, #ffffff 50%, #f2e7d5 75%);
@@ -354,30 +368,30 @@ body {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: mi-shimmer-text 4s linear infinite;
+    animation: mi-shimmer-text 2.4s linear 2;
   }
   /* 15. Organic shimmer: brillio organico (blob che respira + luce che scorre) */
   .mi-organic-shimmer { position: relative; overflow: hidden; isolation: isolate; }
   .mi-organic-shimmer::before {
     content: ""; position: absolute; inset: auto -10% -45% -10%; height: 90%;
     background: radial-gradient(ellipse at center, rgba(255, 197, 61, 0.35), rgba(20, 145, 155, 0.22) 55%, transparent 75%);
-    animation: mi-blob-morph 9s ease-in-out infinite; z-index: 0; pointer-events: none;
+    animation: mi-blob-morph 4.5s var(--ease-in-out) 2; z-index: 0; pointer-events: none;
   }
   .mi-organic-shimmer::after {
     content: ""; position: absolute; top: -20%; bottom: -20%; width: 34%;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-    animation: mi-sheen-sweep 4.5s ease-in-out infinite; z-index: 0; pointer-events: none;
+    animation: mi-sheen-sweep 2.2s var(--ease-out) 2; z-index: 0; pointer-events: none;
   }
   .mi-organic-shimmer > * { position: relative; z-index: 1; }
   /* 17. Toast */
   .mi-toast-in { animation: mi-toast-in 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
-  .mi-toast-out { animation: mi-toast-out 0.25s ease both; }
+  .mi-toast-out { animation: mi-toast-out 180ms var(--ease-out) both; }
   /* 18. Like pop */
   .mi-like-pop { animation: mi-like-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
   /* 5. Gooey plus: le azioni spuntano con un rimbalzo */
   .mi-gooey-item { animation: mi-gooey-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
   /* 9. Card stack: il mazzo si apre all'hover (o al tap su mobile) */
-  .mi-card-stack .mi-stack-card { transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.3s ease; }
+  .mi-card-stack .mi-stack-card { transition: transform 280ms var(--ease-out), box-shadow var(--dur-ui) var(--ease-out); }
   .mi-card-stack:hover .mi-stack-card:nth-child(1),
   .mi-card-stack.mi-stack-open .mi-stack-card:nth-child(1) { transform: translate(-38%, 4%) rotate(-9deg); }
   .mi-card-stack:hover .mi-stack-card:nth-child(2),
@@ -385,12 +399,13 @@ body {
   .mi-card-stack:hover .mi-stack-card:nth-child(3),
   .mi-card-stack.mi-stack-open .mi-stack-card:nth-child(3) { transform: translate(38%, 4%) rotate(9deg); }
   /* 13. Text reveal: parole che salgono una dopo l'altra */
-  .mi-word { display: inline-block; opacity: 0; transform: translateY(0.6em); transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1); }
+  .mi-word { display: inline-block; }
+  .js .mi-word { opacity: 0; transform: translateY(0.5em); transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out); }
   .mi-word.is-visible { opacity: 1; transform: translateY(0); }
   /* 19. Learn more: la riga si allunga e la freccia scivola */
-  .mi-learn-more .mi-learn-arrow { transition: transform 0.25s ease; }
+  .mi-learn-more .mi-learn-arrow { transition: transform var(--dur-fast) var(--ease-out); }
   .mi-learn-more:hover .mi-learn-arrow { transform: translateX(6px); }
-  .mi-learn-more .mi-learn-line { transition: width 0.3s ease; }
+  .mi-learn-more .mi-learn-line { transition: transform var(--dur-ui) var(--ease-out); }
   .mi-learn-more:hover .mi-learn-line { width: 100%; }
 }
 
@@ -422,3 +437,18 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Dark: gradiente testo shimmer con toni chiari (mare-300/turchese-300). */
+html.dark .mi-shimmer-text {
+  background: linear-gradient(90deg, #90d6f4 0%, #93eaf1 35%, #90d6f4 70%, #93eaf1 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Focus visibile immediato su ogni interattivo (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid rgb(var(--c-turchese-700));
+  outline-offset: 2px;
+}
+html.dark :focus-visible { outline-color: #93eaf1; }

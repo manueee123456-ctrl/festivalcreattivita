@@ -26,7 +26,7 @@ export default async function SponsorPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Reveal>
-        <h1 className="font-display text-4xl font-bold">🤝 Sponsor e patrocini</h1>
+        <h1 className="font-display text-4xl font-bold">Sponsor e patrocini</h1>
         <p className="mt-2 max-w-2xl text-inchiostro/70">
           Creattività è un festival gratuito e aperto a tutti: esiste grazie al lavoro dei
           volontari, alle istituzioni che lo patrocinano e alle realtà locali che lo sostengono.

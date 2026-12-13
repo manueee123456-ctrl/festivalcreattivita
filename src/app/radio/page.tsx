@@ -88,7 +88,7 @@ export default function RadioPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">📻 Staff Radio</h1>
+      <h1 className="font-display text-4xl font-bold">Staff Radio</h1>
       <p className="mt-2 text-inchiostro/70">
         Chat interna dello staff (admin, helper e controllori): coordinamento, cambi di
         programma e avvisi rapidi durante il festival. I partecipanti non la vedono.
@@ -98,9 +98,8 @@ export default function RadioPage() {
       <div className="card mt-6 flex h-[55vh] flex-col !p-4">
         <div className="flex-1 space-y-3 overflow-y-auto pr-1">
           {messages.length === 0 ? (
-            <p className="py-8 text-center text-sm text-inchiostro/60">
-              Ancora nessun messaggio. Scrivi il primo per aprire la radio! 📻
-            </p>
+            <p className="py-8 text-center text-sm text-inchiostro/70">
+              Ancora nessun messaggio. Scrivi il primo per aprire la radio!             </p>
           ) : (
             messages.map((m) => {
               const mio = m.userId === meId;
@@ -137,7 +136,7 @@ export default function RadioPage() {
           </button>
         </form>
       </div>
-      <p className="mt-3 text-xs text-inchiostro/60">
+      <p className="mt-3 text-xs text-inchiostro/70">
         I messaggi si aggiornano da soli ogni 5 secondi. Massimo 500 caratteri per messaggio.
       </p>
     </div>

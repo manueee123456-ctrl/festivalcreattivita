@@ -15,8 +15,8 @@ const PatchBody = z.object({
   tipo: z.enum(["sponsor", "patrocinio"]).optional(),
   descrizione: z.string().trim().max(1000).optional(),
   // Accetta URL assoluti (https://…) e percorsi locali (es. /sponsor-logos/….webp).
-  logoUrl: z.string().trim().refine((v) => v === "" || v.startsWith("/") || /^https?:\/\//i.test(v), { message: "Il logo deve essere un URL valido o un percorso che inizia con /." }).optional().nullable().or(z.literal("")),
-  sitoUrl: z.string().trim().url().optional().nullable().or(z.literal("")),
+  logoUrl: z.string().trim().refine((v) => v === "" || (v.startsWith("/") && !v.startsWith("//")) || /^https?:\/\//i.test(v), { message: "Il logo deve essere un URL valido o un percorso che inizia con /." }).optional().nullable().or(z.literal("")),
+  sitoUrl: z.string().trim().url().refine((v) => /^https?:\/\//i.test(v)).optional().nullable().or(z.literal("")),
   ordine: z.number().int().min(0).optional(),
 });
 

@@ -98,6 +98,9 @@ export async function POST(req: NextRequest) {
       const ws = await tx.select().from(workshops).where(eq(workshops.id, workshopId)).limit(1);
       const workshop = ws[0];
       if (!workshop) return { error: "Laboratorio non trovato.", status: 404 as const };
+      if (new Date(workshop.dataOra).getTime() <= Date.now()) {
+        return { error: "Questo laboratorio è già passato: non è più prenotabile.", status: 400 as const };
+      }
       if (workshop.phoneOnly) {
         return {
           error: "Per questo laboratorio la prenotazione è solo telefonica: contatta l'assistenza.",

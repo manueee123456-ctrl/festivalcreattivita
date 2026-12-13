@@ -1,4 +1,5 @@
-import { createHash, randomInt } from "crypto";
+import { createHmac, randomInt, timingSafeEqual } from "crypto";
+import { sql } from "drizzle-orm";
 import { and, desc, eq } from "drizzle-orm";
 import { db, otpCodes } from "@/db";
 
@@ -8,8 +9,17 @@ export const OTP_MAX_ATTEMPTS = 5;
 
 export type OtpPurpose = "register" | "reset";
 
-function hashCode(code: string): string {
-  return createHash("sha256").update(code).digest("hex");
+function hashCode(code: string, email: string, purpose: OtpPurpose): string {
+  // HMAC con JWT_SECRET come pepper: un dump del DB non basta più a
+  // ricavare il codice a 6 cifre per forza bruta.
+  const pepper = process.env.JWT_SECRET ?? "";
+  return createHmac("sha256", pepper).update(`${purpose}:${email}:${code}`).digest("hex");
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const ba = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ba.length === bb.length && timingSafeEqual(ba, bb);
 }
 
 function makeCode(): string {
@@ -43,7 +53,7 @@ export async function createOtp(
   await db.insert(otpCodes).values({
     email: normalized,
     purpose,
-    codeHash: hashCode(code),
+    codeHash: hashCode(code, normalized, purpose),
     payload: payload ? JSON.stringify(payload) : null,
     expiresAt: new Date(Date.now() + OTP_VALIDITY_MS).toISOString(),
     attempts: 0,
@@ -95,10 +105,10 @@ export async function verifyOtp(
     await db.update(otpCodes).set({ used: true }).where(eq(otpCodes.id, row.id));
     return { ok: false, error: "Troppi tentativi sbagliati. Richiedi un nuovo codice." };
   }
-  if (hashCode(clean) !== row.codeHash) {
+  if (!safeEqual(hashCode(clean, normalized, purpose), row.codeHash)) {
     await db
       .update(otpCodes)
-      .set({ attempts: row.attempts + 1 })
+      .set({ attempts: sql`${otpCodes.attempts} + 1` })
       .where(eq(otpCodes.id, row.id));
     return { ok: false, error: "Codice errato. Controlla l'email e riprova." };
   }

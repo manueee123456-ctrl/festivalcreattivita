@@ -112,7 +112,7 @@ export function SuccessCheck({ size = 56, label }: { size?: number; label?: stri
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. Text state swaps + 4 + 7 — pulsante Prenota → … → Prenotato ✓  */
+/* 3. Text state swaps + 4 + 7 — pulsante Prenota → … → Prenotato  */
 /* ------------------------------------------------------------------ */
 export function BookButton({
   onBook,
@@ -161,8 +161,7 @@ export function BookButton({
               <circle cx="28" cy="28" r="26" fill="none" stroke="#fff" strokeWidth="5" className="mi-check-circle" />
               <path d="M17 29 L25 37 L40 21" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" className="mi-check-mark" />
             </svg>
-            Prenotato ✓
-          </>
+            Prenotato           </>
         ) : (
           disabled ? disabledLabel : idleLabel
         )}
@@ -213,7 +212,7 @@ export function GooeyPlus({
                 a.onClick();
                 setOpen(false);
               }}
-              className="mi-gooey-item btn-ghost !min-h-[44px] !rounded-full !bg-white shadow-md"
+              className="mi-gooey-item btn-ghost !min-h-[44px] !rounded-full !bg-surface-raised shadow-md"
               style={{ animationDelay: `${i * 0.06}s` }}
             >
               {a.icon ? <span aria-hidden>{a.icon} </span> : null}
@@ -247,7 +246,7 @@ export function IconSwap({
       onClick={() => setActive((a) => !a)}
       aria-pressed={active}
       aria-label={label}
-      className="group flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110"
+      className="group flex h-11 w-11 items-center justify-center rounded-full bg-surface-raised shadow-md transition hover:scale-110"
     >
       <span
         key={active ? "on" : "off"}
@@ -273,7 +272,7 @@ export function AvatarGroup({ people }: { people: AvatarPerson[] }) {
           <span
             key={p.name}
             onMouseEnter={() => setHovered(i)}
-            className={`flex h-12 w-12 cursor-default items-center justify-center rounded-full border-[3px] border-white font-display text-sm font-bold text-white shadow-md transition-all duration-300 ${p.color} ${
+            className={`flex h-12 w-12 cursor-default items-center justify-center rounded-full border-[3px] border-surface-raised font-display text-sm font-bold shadow-md transition-transform duration-200 ${p.color} ${
               hovered === i ? "z-20 scale-125" : "z-10"
             }`}
             style={{ marginLeft: i === 0 ? 0 : hovered === i || hovered === i - 1 ? 2 : -10 }}
@@ -283,9 +282,20 @@ export function AvatarGroup({ people }: { people: AvatarPerson[] }) {
           </span>
         ))}
         <span className="ml-3 text-sm font-bold text-inchiostro/70">
-          {hovered !== null ? `${people[hovered].name} — ${people[hovered].role}` : `${people.length} realtà organizzano il festival`}
+          {people.length} realtà organizzano il festival
         </span>
       </div>
+      {/* Nomi sempre visibili: su touch l'hover non esiste. */}
+      <ul className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+        {people.map((p) => (
+          <li key={p.name} className="flex items-center gap-2">
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold ${p.color}`} aria-hidden>
+              {p.initials}
+            </span>
+            <span><strong>{p.name}</strong> — {p.role}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -330,10 +340,9 @@ export function ClearableInput({
           type="button"
           onClick={clear}
           aria-label="Cancella ricerca"
-          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-inchiostro/50 transition hover:bg-inchiostro/10 hover:text-inchiostro"
+          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-inchiostro/70 transition hover:bg-inchiostro/10 hover:text-inchiostro"
         >
-          ✕
-        </button>
+                  </button>
       )}
     </span>
   );
@@ -473,11 +482,11 @@ export function DropdownMorph({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className={`input flex items-center justify-between text-left transition-all duration-300 ${
+        className={`input flex items-center justify-between text-left transition-[border-color,box-shadow] duration-200 ${
           open ? "!rounded-[1.6rem] !border-turchese shadow-lg" : "!rounded-full"
         }`}
       >
-        <span className={selected ? "font-bold" : "text-inchiostro/50"}>{selected?.label ?? placeholder}</span>
+        <span className={selected ? "font-bold" : "text-inchiostro/70"}>{selected?.label ?? placeholder}</span>
         <span aria-hidden className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
           ⌄
         </span>
@@ -485,7 +494,7 @@ export function DropdownMorph({
       {open && (
         <ul
           role="listbox"
-          className="mi-pop-in absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-3xl border-2 border-turchese/40 bg-white p-1.5 shadow-xl"
+          className="mi-pop-in absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-3xl border-2 border-turchese/40 bg-surface-raised p-1.5 shadow-xl"
         >
           <li>
             <button
@@ -564,7 +573,7 @@ export function LikeButton({ id, initialCount = 0 }: { id: string; initialCount?
       aria-pressed={liked}
       aria-label={liked ? "Non mi piace più" : "Mi piace"}
       className={`flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-bold transition ${
-        liked ? "border-danger bg-danger/10 text-danger" : "border-inchiostro/10 bg-white text-inchiostro/60 hover:border-corallo/50"
+        liked ? "border-danger bg-danger/10 text-danger" : "border-inchiostro/10 bg-surface-raised text-inchiostro/70 hover:border-corallo/50"
       }`}
     >
       <span key={popKey} className={popKey > 0 ? "mi-like-pop inline-block" : "inline-block"} aria-hidden>
@@ -592,7 +601,7 @@ export function LearnMore({
   const [open, setOpen] = useState(false);
   return (
     <span className="block">
-      <span className={`block overflow-hidden transition-all duration-300 ${open ? "max-h-64" : "max-h-0"}`}>
+      <span className={`block overflow-hidden transition-[border-color,box-shadow] duration-200 ${open ? "max-h-64" : "max-h-0"}`}>
         <span className="block pt-1 text-sm leading-relaxed text-inchiostro/75">{more}</span>
       </span>
       <button
@@ -636,7 +645,7 @@ export function AnimatedCheckbox({
         aria-required={required}
         onClick={() => onChange(!checked)}
         className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition ${
-          checked ? "border-foglia bg-foglia" : "border-inchiostro/30 bg-white hover:border-foglia"
+          checked ? "border-foglia bg-foglia" : "border-inchiostro/30 bg-surface-raised hover:border-foglia"
         }`}
       >
         {checked && (

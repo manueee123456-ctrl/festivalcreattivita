@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon, Pause, Play, Sun } from "lucide-react";
 import {
   applyDarkMode,
   applyNoAnim,
@@ -34,22 +35,22 @@ export default function ThemeToggles() {
     <span className="flex items-center gap-1">
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center rounded-full text-lg font-bold hover:bg-white/70 dark:hover:bg-white/10"
+        className="flex h-11 w-11 items-center justify-center rounded-full font-bold hover:bg-surface-raised"
         onClick={() => applyDarkMode(!scuro)}
         aria-label={scuro ? "Passa alla modalità chiara" : "Passa alla modalità scura"}
         title={scuro ? "Modalità chiara" : "Modalità scura"}
       >
-        {scuro ? "☀️" : "🌙"}
+        {scuro ? <Sun className="h-5 w-5" aria-hidden /> : <Moon className="h-5 w-5" aria-hidden />}
       </button>
       <button
         type="button"
-        className="flex h-11 min-w-11 items-center justify-center rounded-full px-2 text-sm font-bold hover:bg-white/70 dark:hover:bg-white/10"
+        className="flex h-11 w-11 items-center justify-center rounded-full font-bold hover:bg-surface-raised"
         onClick={() => applyNoAnim(!noAnim)}
         aria-pressed={noAnim}
         aria-label={noAnim ? "Riattiva le animazioni" : "Disattiva le animazioni"}
         title={noAnim ? "Riattiva le animazioni" : "Disattiva le animazioni"}
       >
-        {noAnim ? "▶️ Animazioni" : "⏸️ Animazioni"}
+        {noAnim ? <Play className="h-5 w-5" aria-hidden /> : <Pause className="h-5 w-5" aria-hidden />}
       </button>
     </span>
   );

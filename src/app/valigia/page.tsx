@@ -44,7 +44,7 @@ export default function ValigiaPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">🎒 Valigia del partecipante</h1>
+      <h1 className="font-display text-4xl font-bold">Valigia del partecipante</h1>
       <p className="mt-2 text-inchiostro/70">
         Cosa portare al festival? La lista cambia in base al tema del laboratorio: scegli il
         tema e spunta quello che hai già preparato. Le spunte restano salvate sul tuo dispositivo.
@@ -65,7 +65,7 @@ export default function ValigiaPage() {
         Pronto: {pronti} / {tutti.length}
       </p>
       <div className="mt-2 h-3 overflow-hidden rounded-full bg-inchiostro/10">
-        <div className="h-full bg-turchese transition-all" style={{ width: `${tutti.length ? (pronti / tutti.length) * 100 : 0}%` }} />
+        <div className="h-full bg-turchese transition-[transform,opacity,background-color,border-color] duration-200" style={{ width: `${tutti.length ? (pronti / tutti.length) * 100 : 0}%` }} />
       </div>
 
       <section className="card mt-6">
@@ -80,7 +80,7 @@ export default function ValigiaPage() {
                   onChange={() => toggle(item.id)}
                   className="h-6 w-6 shrink-0 accent-[#0D7A86]"
                 />
-                <span className={spunte[item.id] ? "text-inchiostro/50 line-through" : "font-bold"}>{item.testo}</span>
+                <span className={spunte[item.id] ? "text-inchiostro/70 line-through" : "font-bold"}>{item.testo}</span>
               </label>
             </li>
           ))}
@@ -99,7 +99,7 @@ export default function ValigiaPage() {
                   onChange={() => toggle(item.id)}
                   className="h-6 w-6 shrink-0 accent-[#0D7A86]"
                 />
-                <span className={spunte[item.id] ? "text-inchiostro/50 line-through" : "font-bold"}>{item.testo}</span>
+                <span className={spunte[item.id] ? "text-inchiostro/70 line-through" : "font-bold"}>{item.testo}</span>
               </label>
             </li>
           ))}

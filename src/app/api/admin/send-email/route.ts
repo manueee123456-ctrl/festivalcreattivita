@@ -4,14 +4,15 @@ import { z } from "zod";
 import { db, users } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { sendEmailBrevo } from "@/lib/brevo";
+import { escapeHtml } from "@/lib/email";
 
 const Body = z.object({
   /** Indirizzo digitato a mano dall'admin (alternativo a userId). */
   email: z.string().trim().toLowerCase().email("Inserisci un indirizzo email valido.").optional(),
   /** Oppure ID di un utente registrato, selezionato dalla lista. */
   userId: z.number().int().positive().optional(),
-  subject: z.string().trim().min(3, "L'oggetto è obbligatorio."),
-  message: z.string().trim().min(1, "Il messaggio è obbligatorio."),
+  subject: z.string().trim().min(3, "L'oggetto è obbligatorio.").max(200),
+  message: z.string().trim().min(1, "Il messaggio è obbligatorio.").max(10000),
 });
 
 /**
@@ -48,9 +49,9 @@ export async function POST(req: NextRequest) {
       .replace(/\n/g, "<br/>");
     const html = `<!doctype html><html lang="it"><body style="font-family:system-ui,sans-serif;background:#FFF8E7;padding:24px;color:#123240">
 <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #FFC53D">
-<h1 style="margin:0 0 16px;font-size:20px">🎨 Creattività — Festival della Didattica Creativa</h1>
+<h1 style="margin:0 0 16px;font-size:20px">Creattività — Festival della Didattica Creativa</h1>
 <div style="font-size:15px;line-height:1.6">${escaped}</div>
-<p style="margin-top:24px;font-size:13px;color:#666">Inviata da ${admin.nome} ${admin.cognome} (organizzazione Creattività, Miramare – Rimini).</p>
+<p style="margin-top:24px;font-size:13px;color:#666">Inviata da ${escapeHtml(admin.nome)} ${escapeHtml(admin.cognome)} (organizzazione Creattività, Miramare – Rimini).</p>
 </div></body></html>`;
 
     const result = await sendEmailBrevo({
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
       textContent: message,
     });
     if (!result.ok) {
-      return NextResponse.json({ error: result.error ?? "Invio email fallito." }, { status: 502 });
+      return NextResponse.json({ error: result.error === "email_non_configurata" ? "Email non configurata: mancano BREVO_API_KEY o BREVO_SENDER_EMAIL." : "Invio email fallito." }, { status: 502 });
     }
     return NextResponse.json({ ok: true, messageId: result.messageId, to: toEmail });
   } catch (err) {

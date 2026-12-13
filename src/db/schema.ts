@@ -15,6 +15,8 @@ export const users = sqliteTable(
     email: text("email").notNull(),
     passwordHash: text("password_hash").notNull(),
     role: text("role", { enum: ROLES }).notNull().default("user"),
+    /** Incrementata a ogni reset password: invalida i JWT emessi prima. */
+    tokenVersion: integer("token_version").notNull().default(0),
     createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
   },
   (t) => [uniqueIndex("users_email_unique").on(t.email)],

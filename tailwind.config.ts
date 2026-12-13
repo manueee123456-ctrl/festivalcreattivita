@@ -67,18 +67,19 @@ const config: Config = {
         "content-inverse": "rgb(var(--t-content-inverse) / <alpha-value>)",
       },
       fontFamily: {
-        display: ["'Fredoka'", "'Baloo 2'", "system-ui", "sans-serif"],
-        sans: ["'Nunito'", "system-ui", "sans-serif"],
+        // Caricati davvero con next/font in layout.tsx (variabili CSS).
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       borderRadius: { "4xl": "2rem" },
       animation: {
-        float: "festival-float 6s ease-in-out infinite",
-        "float-slow": "festival-float 9s ease-in-out infinite",
-        bob: "festival-bob 3.5s ease-in-out infinite",
-        wiggle: "festival-wiggle 2.8s ease-in-out infinite",
-        "spin-slow": "festival-spin 14s linear infinite",
-        twinkle: "festival-twinkle 2.4s ease-in-out infinite",
-        morph: "festival-morph 10s ease-in-out infinite",
+        float: "festival-float 3.2s cubic-bezier(0.77,0,0.175,1) 2",
+        "float-slow": "festival-float 4s cubic-bezier(0.77,0,0.175,1) 2",
+        bob: "festival-bob 1.8s cubic-bezier(0.77,0,0.175,1) 3",
+        wiggle: "festival-wiggle 1.4s cubic-bezier(0.77,0,0.175,1) 2",
+        "spin-slow": "festival-spin 7s cubic-bezier(0.23,1,0.32,1) 1",
+        twinkle: "festival-twinkle 1.6s cubic-bezier(0.77,0,0.175,1) 3",
+        morph: "festival-morph 5s cubic-bezier(0.77,0,0.175,1) 2",
       },
       keyframes: {
         "festival-float": {

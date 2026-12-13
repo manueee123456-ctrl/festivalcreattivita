@@ -32,7 +32,7 @@ const KIND_STYLE: Record<ToastKind, string> = {
   info: "bg-mare text-white",
 };
 
-const KIND_ICON: Record<ToastKind, string> = { ok: "✓", err: "!", info: "i" };
+const KIND_ICON: Record<ToastKind, string> = { ok: "", err: "!", info: "i" };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -86,8 +86,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               aria-label="Chiudi notifica"
               className="shrink-0 rounded-full px-2 py-1 text-white/80 hover:bg-white/20 hover:text-white"
             >
-              ✕
-            </button>
+                          </button>
           </div>
         ))}
       </div>

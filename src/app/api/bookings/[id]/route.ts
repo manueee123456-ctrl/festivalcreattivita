@@ -29,12 +29,16 @@ export async function DELETE(req: NextRequest) {
         .limit(1);
       const booking = rows[0];
       if (!booking) return null;
+      if (booking.checkedInAt) return "checked-in" as const;
       await tx.update(bookings).set({ status: "cancellata" }).where(eq(bookings.id, id));
-      await tx.run(sql`UPDATE workshops SET posti_disponibili = posti_disponibili + 1 WHERE id = ${booking.workshopId}`);
+      await tx.run(sql`UPDATE workshops SET posti_disponibili = MIN(posti_totali, posti_disponibili + 1) WHERE id = ${booking.workshopId}`);
       const ws = await tx.select().from(workshops).where(eq(workshops.id, booking.workshopId)).limit(1);
       return ws[0] ?? null;
     });
 
+    if (result === "checked-in") {
+      return NextResponse.json({ error: "Ingresso già registrato: la prenotazione non è più disdicibile." }, { status: 400 });
+    }
     if (!result) {
       return NextResponse.json({ error: "Prenotazione non trovata." }, { status: 404 });
     }

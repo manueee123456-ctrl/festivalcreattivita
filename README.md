@@ -218,9 +218,23 @@ drizzle.config.ts  tailwind.config.ts  next.config.mjs
 
 ## Deploy (cenni)
 
-- **Vercel:** importa il repo, imposta le stesse variabili d'ambiente
-  (con `NEXT_PUBLIC_APP_URL` = URL di produzione) e fai il deploy.
-  Il DB Turso è già remoto, quindi non serve altro.
+- **Netlify (produzione attuale):** il sito vive su
+  https://festivalcreattivita.netlify.app/ dal repo
+  `manueee123456-ctrl/festivalcreattivita` (branch `main`).
+  Per Next.js su Netlify il runtime viene usato automaticamente nelle
+  build (build `npm run build`, publish `.next`): di norma non serve
+  installare a mano `@netlify/plugin-nextjs`.
+  Imposta tutte le variabili d'ambiente (vedi sezione 2) con scope
+  Builds + Functions prima di far partire un deploy, con
+  `NEXT_PUBLIC_APP_URL=https://festivalcreattivita.netlify.app`:
+  i valori sono iniettati in build, quindi ogni modifica richiede un
+  nuovo deploy. Per non sprecare crediti di build, prepara prima
+  variabili e file audio (`public/audio/`, 4 mp3) e fai un unico redeploy.
+  Stato e sequenza dettagliata: `GO-LIVE-CHECKLIST.md`.
+- **Vercel (alternativa/anteprima):** importa lo stesso repo, imposta le
+  stesse variabili d'ambiente (con `NEXT_PUBLIC_APP_URL` = URL di
+  produzione) e fai il deploy. Il DB Turso è già remoto, quindi non
+  serve altro. L'URL però cambia: quello Netlify resta su Netlify.
 - Dopo il deploy, verifica in Brevo che il mittente sia verificato per il
   dominio usato, altrimenti le email transazionali vengono rifiutate.
 

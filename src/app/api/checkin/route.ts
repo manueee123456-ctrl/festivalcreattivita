@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db, bookings, users, workshops } from "@/db";
 import { requireController } from "@/lib/auth";
@@ -100,7 +100,22 @@ export async function POST(req: NextRequest) {
       });
     }
     const now = new Date().toISOString();
-    await db.update(bookings).set({ checkedInAt: now }).where(eq(bookings.id, found.booking.id));
+    // Update condizionato atomico: solo la prima scansione vince.
+    const updated = await db
+      .update(bookings)
+      .set({ checkedInAt: now })
+      .where(and(eq(bookings.id, found.booking.id), isNull(bookings.checkedInAt), eq(bookings.status, "confermata")))
+      .returning({ id: bookings.id });
+    if (updated.length === 0) {
+      const fresh = await db.select().from(bookings).where(eq(bookings.id, found.booking.id)).limit(1);
+      return NextResponse.json({
+        esito: "gia_registrato",
+        message: "Accesso già registrato.",
+        booking: fresh[0] ?? found.booking,
+        workshop: found.workshop,
+        registratoDa: staff.nome,
+      });
+    }
     return NextResponse.json({
       esito: "consentito",
       message: "Accesso consentito. Buon festival!",

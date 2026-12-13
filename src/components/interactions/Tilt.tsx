@@ -60,7 +60,7 @@ export function CardStack({
   const [open, setOpen] = useState(false);
   return (
     <div className="w-full max-w-md">
-      <p className="mb-1 text-center text-sm font-bold text-inchiostro/60">
+      <p className="mb-1 text-center text-sm font-bold text-inchiostro/70">
         {label} — passa il mouse (o tocca) per aprire il mazzo
       </p>
       <div
@@ -76,7 +76,7 @@ export function CardStack({
         {cards.map((c, i) => (
           <article
             key={c.title}
-            className="mi-stack-card absolute inset-x-8 top-3 flex h-36 flex-col justify-between rounded-3xl border border-inchiostro/10 bg-white p-4 shadow-lg"
+            className="mi-stack-card absolute inset-x-8 top-3 flex h-36 flex-col justify-between rounded-3xl border border-inchiostro/10 bg-surface-raised p-4 shadow-lg"
             style={{ zIndex: i + 1 }}
           >
             <span className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-lg text-white ${c.color}`} aria-hidden>

@@ -69,7 +69,11 @@ export async function getSetting<T>(key: string, fallback: T): Promise<T> {
     const rows = await db.select().from(settings).where(eq(settings.key, key)).limit(1);
     if (!rows[0]) return fallback;
     return { ...fallback, ...(JSON.parse(rows[0].value) as Partial<T>) } as T;
-  } catch {
+  } catch (err) {
+    // Fail-closed per la pausa prenotazioni: se il DB non risponde non
+    // riapriamo le prenotazioni in silenzio.
+    console.error("[settings] Lettura impostazioni fallita:", err instanceof Error ? err.name : "errore");
+    if (key === "site") return { ...fallback, prenotazioniInPausa: true } as T;
     return fallback;
   }
 }

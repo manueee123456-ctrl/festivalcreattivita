@@ -113,25 +113,25 @@ export default function MiePrenotazioniPage() {
                 <div className="flex-1">
                   <h2 className="font-display text-xl font-bold">{b.workshop.titolo}</h2>
                   <p className="text-sm text-inchiostro/70">{b.workshop.categoria} · {formatDataOra(b.workshop.dataOra)}</p>
-                  <p className="text-sm text-inchiostro/70">📍 {b.workshop.luogo}</p>
+                  <p className="text-sm text-inchiostro/70">{b.workshop.luogo}</p>
                   {b.participantFirstName && (
                     <p className="text-sm font-bold">
-                      👧👦 Partecipante: {b.participantFirstName} {b.participantLastName}
+                      Partecipante: {b.participantFirstName} {b.participantLastName}
                       {b.participantAge ? ` · ${b.participantAge} anni` : ""}
                     </p>
                   )}
                   {b.extraInfo && (
-                    <p className="text-sm text-inchiostro/70">📝 Info in più: {b.extraInfo}</p>
+                    <p className="text-sm text-inchiostro/70">Info in più: {b.extraInfo}</p>
                   )}
                   {b.groupCode && (
-                    <p className="text-xs text-inchiostro/50">Prenotazione di gruppo: {b.groupCode}</p>
+                    <p className="text-xs text-inchiostro/70">Prenotazione di gruppo: {b.groupCode}</p>
                   )}
                   {b.checkedInAt ? (
                     <p className="mt-1 text-sm font-bold text-foglia">
-                      ✅ Ingresso registrato alle {new Date(b.checkedInAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}
+                      Ingresso registrato alle {new Date(b.checkedInAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}
                     </p>
                   ) : (
-                    <p className="mt-1 text-sm text-inchiostro/60">Ingresso non ancora registrato.</p>
+                    <p className="mt-1 text-sm text-inchiostro/70">Ingresso non ancora registrato.</p>
                   )}
                 </div>
                 <div className="flex shrink-0 flex-col items-center gap-2">
@@ -161,7 +161,7 @@ export default function MiePrenotazioniPage() {
                       </p>
                       {a.status === "avvisato" && (
                         <p className="text-sm font-bold text-foglia">
-                          🎉 Si è liberato un posto! Prenota subito da{" "}
+                          Si è liberato un posto! Prenota subito da{" "}
                           <Link href={`/workshops?prenota=${a.workshop.id}`} className="underline">qui</Link>.
                         </p>
                       )}

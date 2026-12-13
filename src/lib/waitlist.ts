@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db, users, waitlist, workshops } from "@/db";
 import { sendWaitlistFreedEmail } from "./email";
 
@@ -17,26 +17,32 @@ export async function notifyWaitlist(workshopId: number, freedSeats: number): Pr
   const waiting = await db
     .select()
     .from(waitlist)
-    .where(eq(waitlist.workshopId, workshopId))
+    .where(and(eq(waitlist.workshopId, workshopId), eq(waitlist.status, "in_attesa")))
     .orderBy(asc(waitlist.createdAt))
-    .limit(freedSeats * 3); // margine: salta chi è già stato avvisato
+    .limit(freedSeats);
   let notified = 0;
   for (const entry of waiting) {
     if (notified >= freedSeats) break;
-    if (entry.status !== "in_attesa") continue;
     const u = await db.select().from(users).where(eq(users.id, entry.userId)).limit(1);
     const user = u[0];
     if (!user) continue;
-    await db
-      .update(waitlist)
-      .set({ status: "avvisato", notifiedAt: new Date().toISOString() })
-      .where(eq(waitlist.id, entry.id));
-    await sendWaitlistFreedEmail(
+    const sent = await sendWaitlistFreedEmail(
       user.email,
       user.nome,
       workshop,
       entry.participantFirstName,
-    ).catch((e) => console.error("[waitlist] email avviso:", e));
+    ).catch((e) => {
+      console.error("[waitlist] email avviso:", e);
+      return { ok: false, error: "invio_fallito" };
+    });
+    if (!sent.ok && process.env.NODE_ENV === "production") {
+      console.error("[waitlist] Avviso non recapitato: voce resta in_attesa.");
+      continue;
+    }
+    await db
+      .update(waitlist)
+      .set({ status: "avvisato", notifiedAt: new Date().toISOString() })
+      .where(and(eq(waitlist.id, entry.id), eq(waitlist.status, "in_attesa")));
     notified += 1;
   }
   return notified;

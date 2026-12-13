@@ -138,9 +138,9 @@ export default function WorkshopsPage() {
           <GooeyPlus
             label="Azioni rapide"
             actions={[
-              { label: "Tutti i laboratori", icon: "🎨", onClick: () => { setGiorno(""); setCategoria(""); setLuogo(""); setRicerca(""); } },
-              { label: "Solo oggi: Gio 2", icon: "📅", onClick: () => setGiorno("2027-09-02") },
-              { label: "Eventi speciali", icon: "🌟", onClick: () => setCategoria("Evento speciale") },
+              { label: "Tutti i laboratori", onClick: () => { setGiorno(""); setCategoria(""); setLuogo(""); setRicerca(""); } },
+              { label: "Solo oggi: Gio 2", onClick: () => setGiorno("2027-09-02") },
+              { label: "Eventi speciali", onClick: () => setCategoria("Evento speciale") },
             ]}
           />
         </div>
@@ -156,7 +156,7 @@ export default function WorkshopsPage() {
             Prenotazione confermata per “{bookedTitle}”!{" "}
             <Link href="/mie-prenotazioni" className="underline">Vedi le mie prenotazioni →</Link>
           </p>
-          <button type="button" onClick={() => setBookedTitle(null)} aria-label="Chiudi conferma" className="ml-auto rounded-full px-2 py-1 text-inchiostro/50 hover:bg-inchiostro/10">✕</button>
+          <button type="button" onClick={() => setBookedTitle(null)} aria-label="Chiudi conferma" className="ml-auto rounded-full px-2 py-1 text-inchiostro/70 hover:bg-inchiostro/10"></button>
         </div>
       )}
 
@@ -166,7 +166,7 @@ export default function WorkshopsPage() {
           <p className="text-sm text-inchiostro/70 mt-1">{inEvidenza.descrizione}</p>
           {inEvidenza.phoneOnly ? (
             <p className="mt-2 text-sm font-bold">
-              📞 Per questo laboratorio la prenotazione è solo telefonica: scrivi a{" "}
+              Per questo laboratorio la prenotazione è solo telefonica: scrivi a{" "}
               <a className="text-mare underline" href={`mailto:${emailAssistenza}`}>{emailAssistenza}</a>.
             </p>
           ) : (
@@ -246,7 +246,7 @@ export default function WorkshopsPage() {
                     onClick={() => openBooking(w)}
                   >
                     {w.phoneOnly
-                      ? "Solo telefono 📞"
+                      ? "Solo telefono "
                       : prenotazioniInPausa
                         ? "Prenotazioni in pausa"
                         : w.postiDisponibili <= 0

@@ -58,7 +58,7 @@ export default function BackstagePage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">🔐 Backstage segreto</h1>
+      <h1 className="font-display text-4xl font-bold">Backstage segreto</h1>
       <p className="mt-2 text-inchiostro/70">
         Dietro le quinte del festival c&apos;è un mondo da scoprire. Per entrare devi risolvere
         un enigma in 5 passaggi: ogni risposta corretta ti avvicina al segreto.
@@ -83,7 +83,7 @@ export default function BackstagePage() {
           </p>
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-inchiostro/10">
             <div
-              className="h-full bg-sole transition-all"
+              className="h-full bg-sole transition-[transform,opacity,background-color,border-color] duration-200"
               style={{ width: `${(step / ENIGMA_STEPS.length) * 100}%` }}
             />
           </div>
@@ -110,7 +110,7 @@ export default function BackstagePage() {
                 className="mt-3 text-sm font-bold text-mare underline"
                 onClick={() => setMostraSuggerimento(!mostraSuggerimento)}
               >
-                {mostraSuggerimento ? "Nascondi il suggerimento" : "💡 Hai bisogno di un suggerimento?"}
+                {mostraSuggerimento ? "Nascondi il suggerimento" : "Hai bisogno di un suggerimento?"}
               </button>
               {mostraSuggerimento && <p className="mt-2 text-sm text-inchiostro/70">{corrente.suggerimento}</p>}
             </>

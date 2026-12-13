@@ -48,6 +48,9 @@ export async function POST(req: NextRequest) {
     const ws = await db.select().from(workshops).where(eq(workshops.id, d.workshopId)).limit(1);
     const workshop = ws[0];
     if (!workshop) return NextResponse.json({ error: "Laboratorio non trovato." }, { status: 404 });
+    if (new Date(workshop.dataOra).getTime() <= Date.now()) {
+      return NextResponse.json({ error: "Questo laboratorio è già passato." }, { status: 400 });
+    }
     if (workshop.postiDisponibili > 0) {
       return NextResponse.json(
         { error: "Ci sono ancora posti liberi: prenota direttamente.", postiDisponibili: workshop.postiDisponibili },

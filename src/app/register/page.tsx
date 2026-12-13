@@ -134,7 +134,7 @@ export default function RegisterPage() {
               <label>
                 <span className="label">Password</span>
                 <input className="input" type="password" required minLength={8} value={form.password} onChange={(e) => set("password", e.target.value)} autoComplete="new-password" />
-                <span className="text-xs text-inchiostro/60">Minimo 8 caratteri, con una maiuscola, un numero e un carattere speciale.</span>
+                <span className="text-xs text-inchiostro/70">Minimo 8 caratteri, con una maiuscola, un numero e un carattere speciale.</span>
               </label>
               {/* 20. Checkbox check animata per il consenso privacy */}
               <AnimatedCheckbox

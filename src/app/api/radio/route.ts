@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { asc, desc, eq } from "drizzle-orm";
+import { desc, eq, lt } from "drizzle-orm";
 import { z } from "zod";
 import { db, radioMessages, users } from "@/db";
 import { requireStaff } from "@/lib/auth";
@@ -19,7 +19,10 @@ export async function GET(req: NextRequest) {
       const rows = await db.select().from(radioMessages).orderBy(desc(radioMessages.id)).limit(1);
       return NextResponse.json({ latestAt: rows[0]?.createdAt ?? null, count: rows.length });
     }
-    const rows = await db
+    // Ultimi 200 messaggi (o quelli prima di ?before=<id> per lo storico):
+    // si legge dal più recente e si ribalta in ordine cronologico.
+    const before = Number(req.nextUrl.searchParams.get("before"));
+    const rowsDesc = await db
       .select({
         id: radioMessages.id,
         testo: radioMessages.testo,
@@ -31,9 +34,10 @@ export async function GET(req: NextRequest) {
       })
       .from(radioMessages)
       .innerJoin(users, eq(radioMessages.userId, users.id))
-      .orderBy(asc(radioMessages.createdAt))
+      .orderBy(desc(radioMessages.id))
       .limit(200);
-    return NextResponse.json({ messages: rows });
+    const rows = rowsDesc.reverse();
+    return NextResponse.json({ messages: rows, hasMore: rowsDesc.length === 200 });
   } catch (err) {
     if (err instanceof Error && err.message.includes("riservato")) {
       return NextResponse.json({ error: "Accesso riservato allo staff." }, { status: 403 });

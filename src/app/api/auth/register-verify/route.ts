@@ -5,6 +5,7 @@ import { db, users } from "@/db";
 import { setSessionCookie, signToken } from "@/lib/auth";
 import { verifyOtp } from "@/lib/otp";
 import { sendWelcomeEmail } from "@/lib/email";
+import { rateLimitOr429 } from "@/lib/rate-limit";
 
 const Body = z.object({
   email: z.string().trim().toLowerCase().email("Inserisci un indirizzo email valido."),
@@ -23,6 +24,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dati non validi." }, { status: 400 });
     }
     const { email, code } = parsed.data;
+    const limited = rateLimitOr429(req, "register-verify", email, 10, 15 * 60 * 1000);
+    if (limited) return limited;
 
     const check = await verifyOtp(email, "register", code);
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 });

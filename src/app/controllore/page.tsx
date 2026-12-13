@@ -165,16 +165,16 @@ export default function ControllorePage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">🎫 Controllo accessi</h1>
+      <h1 className="font-display text-4xl font-bold">Controllo accessi</h1>
       <p className="mt-2 text-inchiostro/70">
         Scansiona il QR del biglietto con la fotocamera oppure inserisci il codice a mano.
         L&apos;esito è immediato: accesso consentito o negato.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        <button className={tabBtn("checkin", "Check-in")} onClick={() => setTab("checkin")}>🎫 Check-in</button>
-        <button className={tabBtn("elenco", "Elenco prenotazioni")} onClick={() => setTab("elenco")}>👥 Elenco prenotazioni</button>
-        <button className={tabBtn("riepilogo", "Riepilogo affollamento")} onClick={() => setTab("riepilogo")}>📊 Affollamento</button>
+        <button className={tabBtn("checkin", "Check-in")} onClick={() => setTab("checkin")}>Check-in</button>
+        <button className={tabBtn("elenco", "Elenco prenotazioni")} onClick={() => setTab("elenco")}>Elenco prenotazioni</button>
+        <button className={tabBtn("riepilogo", "Riepilogo affollamento")} onClick={() => setTab("riepilogo")}>Affollamento</button>
       </div>
 
       {tab === "checkin" && (
@@ -184,7 +184,7 @@ export default function ControllorePage() {
           {esito && (
             <div className={`mt-4 rounded-2xl border-2 px-4 py-4 ${esitoColor}`} role="status">
               <p className="font-display text-2xl font-bold">
-                {esito.tipo === "consentito" ? "✅ Accesso consentito" : esito.tipo === "gia_registrato" ? "⚠️ Già registrato" : "⛔ Accesso negato"}
+                {esito.tipo === "consentito" ? "Accesso consentito" : esito.tipo === "gia_registrato" ? "Già registrato" : "Accesso negato"}
               </p>
               <p className="mt-1 font-bold">{esito.message}</p>
               {esito.partecipante && <p className="text-sm">Partecipante: {esito.partecipante}</p>}
@@ -224,7 +224,7 @@ export default function ControllorePage() {
                 </div>
               ) : (
                 <button type="button" className="btn-secondary mt-3" onClick={avviaCamera}>
-                  📷 Avvia la scansione QR
+                  Avvia la scansione QR
                 </button>
               )
             ) : (
@@ -280,16 +280,16 @@ export default function ControllorePage() {
                         <tr key={p.bookingId} className="border-b align-top last:border-0">
                           <td className="py-2 pr-2 font-bold">
                             {p.participantFirstName ? `${p.participantLastName ?? ""} ${p.participantFirstName}`.trim() : `${p.cognome} ${p.nome}`}
-                            {p.participantAge ? <span className="block text-xs font-normal text-inchiostro/50">{p.participantAge} anni · {p.email}</span> : <span className="block text-xs font-normal text-inchiostro/50">{p.email}</span>}
+                            {p.participantAge ? <span className="block text-xs font-normal text-inchiostro/70">{p.participantAge} anni · {p.email}</span> : <span className="block text-xs font-normal text-inchiostro/70">{p.email}</span>}
                           </td>
                           <td className="py-2 pr-2 font-mono">{p.code}</td>
                           <td className="py-2 pr-2">
                             {p.checkedInAt ? (
-                              <span className="font-bold text-foglia">✅ {new Date(p.checkedInAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</span>
+                              <span className="font-bold text-foglia">{new Date(p.checkedInAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</span>
                             ) : p.status === "cancellata" ? (
                               <span className="text-red-700">Cancellata</span>
                             ) : (
-                              <span className="text-inchiostro/50">—</span>
+                              <span className="text-inchiostro/70">—</span>
                             )}
                           </td>
                           <td className="py-2 break-words">{p.extraInfo || "—"}</td>
@@ -317,7 +317,7 @@ export default function ControllorePage() {
                 <div className="h-full bg-sole" style={{ width: `${w.riempimento}%` }} />
               </div>
               <p className="mt-2 text-sm">
-                ✅ Ingressi registrati: <strong>{w.ingressi}</strong> · ⏳ In lista d&apos;attesa: <strong>{w.inAttesa}</strong> · Posti liberi: <strong>{w.postiDisponibili}</strong>
+                Ingressi registrati: <strong>{w.ingressi}</strong> · ⏳ In lista d&apos;attesa: <strong>{w.inAttesa}</strong> · Posti liberi: <strong>{w.postiDisponibili}</strong>
               </p>
             </article>
           ))}

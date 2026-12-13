@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ToastProvider } from "@/components/interactions/Toast";
 import ThemeProvider from "@/components/ThemeProvider";
 import CookieBanner from "@/components/CookieBanner";
-import PromoModal from "@/components/PromoModal";
+import PromoStrip from "@/components/PromoStrip";
 import SupportBanner from "@/components/SupportBanner";
 
 /**
@@ -16,15 +17,23 @@ import SupportBanner from "@/components/SupportBanner";
  */
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
+const fontDisplay = Fredoka({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
+const fontSans = Nunito({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-sans", display: "swap" });
+
+/** Zoom mai disabilitato: niente user-scalable=no (accessibilità). */
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+
 export const metadata: Metadata = {
   title: "Creattività — Festival della Didattica Creativa | Miramare (Rimini)",
   description:
     "Festival gratuito di 3 giorni a Miramare (Rimini), 2–4 settembre 2027: laboratori pratici, arte, natura, cucina, teatro e sport per ragazze e ragazzi dai 10 ai 14 anni e famiglie. Imparare facendo.",
   openGraph: {
-    title: "Creattività — Festival della Didattica Creativa",
+    title: "Festival Creattività — Didattica Creativa",
     description: "2–4 settembre 2027 · Miramare (Rimini) · Gratuito · Imparare facendo",
     type: "website",
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Logo FDC Festival Creattività — Didattica Creativa" }],
   },
+  twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
   ...(googleVerification
     ? { verification: { google: googleVerification } }
     : {}),
@@ -36,7 +45,7 @@ export const metadata: Metadata = {
  * del tema chiaro) e rispetta prefers-reduced-motion di sistema.
  * Non carica nulla da terze parti e non traccia.
  */
-const THEME_BOOT_SCRIPT = `(function(){try{
+const THEME_BOOT_SCRIPT = `(function(){try{document.documentElement.classList.add("js");
 var t=localStorage.getItem("creattivita_tema");
 var noanim=localStorage.getItem("creattivita_noanim");
 if(t==="scuro"||(t===null&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}
@@ -45,18 +54,18 @@ if(noanim==="1"||window.matchMedia("(prefers-reduced-motion: reduce)").matches){
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it">
+    <html lang="it" className={`${fontDisplay.variable} ${fontSans.variable}`} suppressHydrationWarning>
       <body className="overflow-x-clip">
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <div className="sea-bar h-2 w-full" aria-hidden="true" />
         <ToastProvider>
           <ThemeProvider>
             <Navbar />
+            <PromoStrip />
             <main className="min-h-[70vh] overflow-x-clip">{children}</main>
             <SupportBanner />
             <Footer />
             <CookieBanner />
-            <PromoModal />
           </ThemeProvider>
         </ToastProvider>
       </body>

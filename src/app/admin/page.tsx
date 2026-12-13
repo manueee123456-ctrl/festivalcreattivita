@@ -298,15 +298,15 @@ export default function AdminPage() {
       {err && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 font-bold text-red-700">{err}</p>}
 
       <div className="mt-6 flex flex-wrap gap-2">
-        <button className={tabBtn("panoramica", "Panoramica")} onClick={() => setTab("panoramica")}>📊 Panoramica</button>
-        <button className={tabBtn("laboratori", "Laboratori")} onClick={() => setTab("laboratori")}>🧪 Laboratori</button>
-        <button className={tabBtn("iscritti", "Iscritti")} onClick={() => setTab("iscritti")}>👥 Iscritti</button>
-        <button className={tabBtn("ruoli", "Ruoli")} onClick={() => setTab("ruoli")}>🔑 Ruoli</button>
-        <button className={tabBtn("impostazioni", "Impostazioni")} onClick={() => setTab("impostazioni")}>⚙️ Impostazioni</button>
-        <button className={tabBtn("aspetto", "Aspetto")} onClick={() => setTab("aspetto")}>🎨 Aspetto</button>
-        <button className={tabBtn("annunci", "Annunci")} onClick={() => setTab("annunci")}>📢 Annunci</button>
-        <button className={tabBtn("sponsor", "Sponsor")} onClick={() => setTab("sponsor")}>🤝 Sponsor</button>
-        <button className={tabBtn("email", "Email")} onClick={() => setTab("email")}>✉️ Invia email</button>
+        <button className={tabBtn("panoramica", "Panoramica")} onClick={() => setTab("panoramica")}>Panoramica</button>
+        <button className={tabBtn("laboratori", "Laboratori")} onClick={() => setTab("laboratori")}>Laboratori</button>
+        <button className={tabBtn("iscritti", "Iscritti")} onClick={() => setTab("iscritti")}>Iscritti</button>
+        <button className={tabBtn("ruoli", "Ruoli")} onClick={() => setTab("ruoli")}>Ruoli</button>
+        <button className={tabBtn("impostazioni", "Impostazioni")} onClick={() => setTab("impostazioni")}>Impostazioni</button>
+        <button className={tabBtn("aspetto", "Aspetto")} onClick={() => setTab("aspetto")}>Aspetto</button>
+        <button className={tabBtn("annunci", "Annunci")} onClick={() => setTab("annunci")}>Annunci</button>
+        <button className={tabBtn("sponsor", "Sponsor")} onClick={() => setTab("sponsor")}>Sponsor</button>
+        <button className={tabBtn("email", "Email")} onClick={() => setTab("email")}>Invia email</button>
       </div>
 
       {tab === "panoramica" && stats && (
@@ -367,7 +367,7 @@ export default function AdminPage() {
               <article key={w.id} className="card !p-4 flex flex-col gap-1">
                 <div className="flex justify-between gap-2"><h3 className="font-bold">{w.titolo}</h3><span className="text-xs font-bold whitespace-nowrap">{w.postiDisponibili}/{w.postiTotali} liberi</span></div>
                 <p className="text-sm text-inchiostro/70">{w.categoria} · {formatDataOra(w.dataOra)} · {w.luogo}</p>
-                {w.phoneOnly && <p className="text-xs font-bold text-inchiostro/70">📞 Solo telefono</p>}
+                {w.phoneOnly && <p className="text-xs font-bold text-inchiostro/70">Solo telefono</p>}
                 <div className="flex gap-2 mt-1">
                   <button className="btn-ghost !py-1.5 !px-3 text-sm" onClick={() => startEdit(w)}>Modifica</button>
                   <button className="btn-ghost !py-1.5 !px-3 text-sm !text-red-700" onClick={() => deleteWorkshop(w.id, w.titolo)}>Elimina</button>
@@ -398,7 +398,7 @@ export default function AdminPage() {
                     <tr key={i.bookingId} className="border-b last:border-0 align-top">
                       <td className="py-2 pr-2 font-bold">
                         {i.participantFirstName ? `${i.participantLastName ?? ""} ${i.participantFirstName}`.trim() : `${i.cognome} ${i.nome}`}
-                        {i.participantFirstName && <span className="block text-xs font-normal text-inchiostro/50">Account: {i.cognome} {i.nome}</span>}
+                        {i.participantFirstName && <span className="block text-xs font-normal text-inchiostro/70">Account: {i.cognome} {i.nome}</span>}
                       </td>
                       <td className="py-2 pr-2 whitespace-nowrap">{i.participantAge ? `${i.participantAge} anni` : "—"}</td>
                       <td className="py-2 pr-2 break-all">{i.email}</td>
@@ -503,8 +503,8 @@ export default function AdminPage() {
               <label><span className="label">Badge</span>
                 <select className="input" value={annuncioForm.badge} onChange={(e) => setAnnuncioForm({ ...annuncioForm, badge: e.target.value })}>
                   <option value="info">ℹ️ Info</option>
-                  <option value="avviso">⚠️ Avviso</option>
-                  <option value="ok">✅ Buona notizia</option>
+                  <option value="avviso">Avviso</option>
+                  <option value="ok">Buona notizia</option>
                 </select>
               </label>
               <label><span className="label">Immagine (URL, opzionale)</span><input className="input" type="url" value={annuncioForm.imageUrl} onChange={(e) => setAnnuncioForm({ ...annuncioForm, imageUrl: e.target.value })} placeholder="https://…" /></label>
@@ -519,7 +519,7 @@ export default function AdminPage() {
                   <span className="badge bg-inchiostro/10">{a.badge}</span>
                 </div>
                 <p className="mt-1 text-sm text-inchiostro/70 line-clamp-3">{a.testo}</p>
-                <p className="mt-1 text-xs text-inchiostro/50">{new Date(a.createdAt).toLocaleDateString("it-IT")}</p>
+                <p className="mt-1 text-xs text-inchiostro/70">{new Date(a.createdAt).toLocaleDateString("it-IT")}</p>
                 <button className="btn-ghost !py-1.5 !px-3 text-sm !text-red-700 mt-2" onClick={() => eliminaAnnuncio(a.id)}>Elimina</button>
               </article>
             ))}
@@ -589,7 +589,7 @@ export default function AdminPage() {
             </label>
             <label><span className="label">Oggetto</span><input className="input" required value={emailForm.subject} onChange={(e) => setEmailForm({ ...emailForm, subject: e.target.value })} placeholder="Es. Conferma laboratorio di mosaico" /></label>
             <label><span className="label">Messaggio</span><textarea className="input" rows={6} required value={emailForm.message} onChange={(e) => setEmailForm({ ...emailForm, message: e.target.value })} placeholder="Scrivi il messaggio personalizzato…" /></label>
-            <button className="btn-primary">Invia email ✉️</button>
+            <button className="btn-primary">Invia email </button>
           </div>
         </form>
       )}

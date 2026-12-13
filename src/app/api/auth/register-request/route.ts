@@ -5,10 +5,12 @@ import { db, users } from "@/db";
 import { hashPassword, validatePassword } from "@/lib/auth";
 import { createOtp } from "@/lib/otp";
 import { sendOtpEmail } from "@/lib/email";
+import { isEmailConfigured } from "@/lib/brevo";
+import { rateLimitOr429 } from "@/lib/rate-limit";
 
 const Body = z.object({
-  nome: z.string().trim().min(2, "Il nome è obbligatorio."),
-  cognome: z.string().trim().min(2, "Il cognome è obbligatorio."),
+  nome: z.string().trim().min(2, "Il nome è obbligatorio.").max(60),
+  cognome: z.string().trim().min(2, "Il cognome è obbligatorio.").max(60),
   email: z.string().trim().toLowerCase().email("Inserisci un indirizzo email valido."),
   password: z.string().min(8, "La password deve avere almeno 8 caratteri."),
 });
@@ -26,6 +28,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dati non validi." }, { status: 400 });
     }
     const { nome, cognome, email, password } = parsed.data;
+    const limited = rateLimitOr429(req, "register-otp", email, 5, 15 * 60 * 1000);
+    if (limited) return limited;
+    if (!isEmailConfigured() && process.env.NODE_ENV === "production") {
+      console.error("[register-request] Email non configurata: registrazione impossibile finché mancano BREVO_API_KEY/BREVO_SENDER_EMAIL.");
+      return NextResponse.json(
+        { error: "Le email di verifica non sono ancora attive: riprova più tardi o contatta l'assistenza." },
+        { status: 503 },
+      );
+    }
 
     const pwError = validatePassword(password);
     if (pwError) return NextResponse.json({ error: pwError }, { status: 400 });
@@ -40,9 +51,16 @@ export async function POST(req: NextRequest) {
       cognome,
       passwordHash: await hashPassword(password),
     });
-    await sendOtpEmail(email, nome, code, "register").catch((e) =>
-      console.error("[register-request] email OTP:", e),
-    );
+    const sent = await sendOtpEmail(email, nome, code, "register").catch((e) => {
+      console.error("[register-request] email OTP:", e);
+      return { ok: false, error: "invio_fallito" };
+    });
+    if (!sent.ok && process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        { error: "Non siamo riusciti a inviare il codice via email. Controlla l'indirizzo e riprova." },
+        { status: 502 },
+      );
+    }
 
     return NextResponse.json({
       message: "Ti abbiamo inviato un codice di verifica via email (valido 10 minuti).",

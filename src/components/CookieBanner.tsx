@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { readConsent, saveConsent, type ConsentChoices } from "@/components/consent";
+import { X } from "lucide-react";
 
 /**
  * Banner cookie secondo le linee guida del Garante Privacy (10 giugno 2021):
@@ -49,9 +50,9 @@ export default function CookieBanner() {
       aria-label="Informativa cookie e privacy"
       aria-live="polite"
     >
-      <div className="card mx-auto max-w-3xl !p-5 shadow-2xl">
+      <div className="card mx-auto flex max-h-[calc(100dvh-1.5rem)] max-w-3xl flex-col !p-4 shadow-2xl sm:!p-5">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-lg font-bold">🍪 Cookie e privacy</h2>
+          <h2 className="font-display text-lg font-bold">Cookie e privacy</h2>
           {/* La X = rifiuto: si continua senza traccianti non tecnici. */}
           <button
             type="button"
@@ -60,10 +61,10 @@ export default function CookieBanner() {
             title="Chiudi: rifiuta i cookie non tecnici"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl font-bold hover:bg-inchiostro/10"
           >
-            ✕
+            <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
-        <p className="mt-1 text-sm text-inchiostro/80">
+        <div className="min-h-0 overflow-y-auto pr-1"><p className="mt-1 text-sm text-inchiostro/80">
           Usiamo solo cookie tecnici (necessari per l&apos;accesso e le prenotazioni) e, se lo
           consenti, funzionalità di terze parti non analitiche come la mappa.{" "}
           <strong>Non usiamo cookie di profilazione né strumenti di analytics.</strong>{" "}
@@ -101,13 +102,14 @@ export default function CookieBanner() {
                 </span>
               </span>
             </label>
-            <p className="text-xs text-inchiostro/60">
+            <p className="text-xs text-inchiostro/70">
               Nessuna casella è pre-spuntata: le funzionalità extra sono disattivate finché non le attivi tu.
             </p>
           </fieldset>
         )}
 
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        </div>
+        <div className="sticky bottom-0 mt-4 flex flex-col gap-2 bg-surface-raised pb-1 pt-2 sm:flex-row sm:flex-wrap">
           {personalizza ? (
             <>
               <button type="button" className="btn-primary flex-1" onClick={() => scegli({ funzionalita })}>

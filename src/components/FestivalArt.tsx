@@ -8,16 +8,15 @@
  * (vedi globals.css).
  */
 
+import { LOGO_FESTIVAL_DATA_URI } from "@/lib/logo-data";
+
 type ArtProps = { className?: string };
 
+/** Marchio ufficiale FDC (faccia astratta mediterranea), vedi logo-data.ts. */
 export function LogoMark({ className = "h-9 w-9" }: ArtProps) {
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" role="presentation">
-      <circle cx="24" cy="24" r="22" fill="#0B4F6C" />
-      <circle cx="24" cy="20" r="10" fill="#FFC53D" />
-      <path d="M10 32 Q17 27 24 32 T38 32" stroke="#14919B" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <path d="M12 38 Q19 34 24 38 T36 38" stroke="#BFE6E8" strokeWidth="3" fill="none" strokeLinecap="round" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={LOGO_FESTIVAL_DATA_URI} alt="" width={36} height={36} className={`${className} rounded-full bg-white object-contain`} aria-hidden="true" />
   );
 }
 
@@ -110,7 +109,7 @@ export function FloatingShapes({ variant = "hero" }: { variant?: "hero" | "soft"
 }
 
 /** Onda SVG colorata da usare come divisore tra sezioni. */
-export function WaveDivider({ fill = "#ffffff", className = "" }: { fill?: string; className?: string }) {
+export function WaveDivider({ fill = "rgb(var(--c-crema))", className = "" }: { fill?: string; className?: string }) {
   return (
     <svg viewBox="0 0 1440 90" preserveAspectRatio="none" className={`block h-10 w-full md:h-16 ${className}`} aria-hidden="true" role="presentation">
       <path

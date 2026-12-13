@@ -167,7 +167,7 @@ export default function BookingForm({
             </h2>
             <p className="mt-1 text-sm font-bold">{workshop.titolo}</p>
             <p className="text-sm text-inchiostro/70">
-              🗓️ {formatDataOra(workshop.dataOra)} · 📍 {workshop.luogo}
+              {formatDataOra(workshop.dataOra)} · {workshop.luogo}
             </p>
             {mode === "attesa" && (
               <p className="mt-2 rounded-2xl bg-sole/20 px-3 py-2 text-sm font-bold">
@@ -179,10 +179,9 @@ export default function BookingForm({
             type="button"
             onClick={onClose}
             aria-label="Chiudi"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-inchiostro/50 transition hover:bg-inchiostro/10"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-inchiostro/70 transition hover:bg-inchiostro/10"
           >
-            ✕
-          </button>
+                      </button>
         </div>
 
         {/* 10. Error state shake a ogni errore di validazione */}
@@ -264,7 +263,7 @@ export default function BookingForm({
                       onChange={(e) => setP(i, { extraInfo: e.target.value })}
                       placeholder="Es. allergie, intolleranze, esigenze particolari, note per gli organizzatori…"
                     />
-                    <span className="mt-1 block text-right text-xs text-inchiostro/50">
+                    <span className="mt-1 block text-right text-xs text-inchiostro/70">
                       {p.extraInfo.length}/{MAX_EXTRA_INFO}
                     </span>
                   </label>
@@ -280,7 +279,7 @@ export default function BookingForm({
                   + Aggiungi un altro partecipante (max {MAX_PARTECIPANTI})
                 </button>
               )}
-              <p className="-mt-1 text-xs text-inchiostro/60">
+              <p className="-mt-1 text-xs text-inchiostro/70">
                 Il festival è pensato per ragazze e ragazzi dai 10 ai 14 anni. Puoi prenotare fino a {MAX_PARTECIPANTI} partecipanti alla volta.
               </p>
 

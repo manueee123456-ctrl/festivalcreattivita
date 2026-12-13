@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Pause, Play, Volume2 } from "lucide-react";
 
 /**
  * Musica del festival — scelta di Manuel (2026-12-12): solo tracce NON troppo
@@ -87,14 +88,14 @@ function Track({
   return (
     <div className="card !p-4">
       <p className="font-bold">
-        {track.titolo} <span className="font-normal text-inchiostro/60">· {track.durata}</span>
+        {track.titolo} <span className="font-normal text-inchiostro/70">· {track.durata}</span>
       </p>
       <p className="mt-1 text-sm text-inchiostro/70">
         di {track.autore} — {track.descrizione}
       </p>
       {mancante ? (
         <p className="mt-3 rounded-2xl bg-sole/20 px-3 py-2 text-sm font-bold text-inchiostro/70">
-          🎵 File audio non disponibile al momento.
+          File audio non disponibile al momento.
         </p>
       ) : (
         <div className="mt-3 flex items-center gap-3">
@@ -103,12 +104,12 @@ function Track({
             type="button"
             onClick={inRiproduzione ? onStop : onPlay}
             aria-label={inRiproduzione ? `Metti in pausa ${track.titolo}` : `Ascolta ${track.titolo}`}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger text-xl text-white transition hover:scale-105"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger text-xl text-white transition-transform duration-150 hover:scale-105"
           >
-            {inRiproduzione ? "⏸" : "▶"}
+            {inRiproduzione ? <Pause className="h-5 w-5" aria-hidden /> : <Play className="h-5 w-5" aria-hidden />}
           </button>
           <label className="flex flex-1 items-center gap-2 text-sm font-bold text-inchiostro/70">
-            <span aria-hidden>🔊</span>
+            <Volume2 className="h-5 w-5 shrink-0" aria-hidden />
             <span className="sr-only">Volume di {track.titolo}</span>
             <input
               type="range"
@@ -143,7 +144,7 @@ export default function AudioPlayer() {
         ))}
       </div>
       <details className="mt-4 rounded-2xl bg-sabbia/40 px-4 py-3 text-sm">
-        <summary className="cursor-pointer font-bold">🎵 Crediti musicali</summary>
+        <summary className="cursor-pointer font-bold">Crediti musicali</summary>
         <ul className="mt-2 space-y-1 text-inchiostro/80">
           {AUDIO_TRACKS.map((t) => (
             <li key={t.n}>

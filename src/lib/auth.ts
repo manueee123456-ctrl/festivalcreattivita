@@ -9,9 +9,14 @@ const JWT_EXPIRES_IN = "7d";
 
 function jwtSecret(): string {
   const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error("JWT_SECRET mancante in .env.local");
+  if (!secret) throw new Error("JWT_SECRET mancante: impostala nelle variabili d'ambiente (mai in codice).");
+  if (secret.length < 32) throw new Error("JWT_SECRET troppo corta: servono almeno 32 caratteri casuali.");
   return secret;
 }
+
+/** Hash fittizio per pareggiare i tempi di login quando l'email non esiste. */
+export const DUMMY_PASSWORD_HASH =
+  "$2a$12$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12);
@@ -21,16 +26,16 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
   return bcrypt.compare(password, hash);
 }
 
-export type SessionPayload = { sub: number; email: string; role: Role };
+export type SessionPayload = { sub: number; email: string; role: Role; tv: number };
 
-export function signToken(user: Pick<User, "id" | "email" | "role">): string {
-  const payload: SessionPayload = { sub: user.id, email: user.email, role: user.role as Role };
+export function signToken(user: Pick<User, "id" | "email" | "role" | "tokenVersion">): string {
+  const payload: SessionPayload = { sub: user.id, email: user.email, role: user.role as Role, tv: user.tokenVersion ?? 0 };
   return jwt.sign(payload, jwtSecret(), { expiresIn: JWT_EXPIRES_IN });
 }
 
 export function verifyToken(token: string): SessionPayload | null {
   try {
-    return jwt.verify(token, jwtSecret()) as unknown as SessionPayload;
+    return jwt.verify(token, jwtSecret(), { algorithms: ["HS256"] }) as unknown as SessionPayload;
   } catch {
     return null;
   }
@@ -58,7 +63,11 @@ export async function getCurrentUser(): Promise<User | null> {
   const payload = verifyToken(token);
   if (!payload) return null;
   const rows = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
-  return rows[0] ?? null;
+  const user = rows[0];
+  if (!user) return null;
+  // Sessione invalidata da un reset password successivo all'emissione.
+  if ((payload.tv ?? 0) !== user.tokenVersion) return null;
+  return user;
 }
 
 /** Come getCurrentUser(), ma lancia un errore se non c'è sessione. */

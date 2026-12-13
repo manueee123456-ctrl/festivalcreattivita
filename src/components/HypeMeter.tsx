@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/components/interactions/Toast";
+import { Heart, Sparkles } from "lucide-react";
 
 /**
  * Hype meter: "mi piace" / "sono entusiasta" per attività.
@@ -53,17 +54,17 @@ export default function HypeMeter({ workshopId }: { workshopId: number }) {
     await load();
   }
 
-  const btn = (level: "mi_piace" | "entusiasta", label: string, icon: string, count: number) => (
+  const btn = (level: "mi_piace" | "entusiasta", label: string, icon: React.ReactNode, count: number) => (
     <button
       key={level}
       type="button"
       disabled={busy}
       onClick={() => vote(level)}
       aria-pressed={mine === level}
-      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-bold transition ${
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-bold transition-colors duration-150 ${
         mine === level
           ? "border-danger bg-danger text-white"
-          : "border-inchiostro/15 bg-white hover:border-corallo/60"
+          : "border-inchiostro/20 bg-surface-raised hover:border-corallo/70"
       }`}
     >
       <span aria-hidden>{icon}</span> {label} · {count}
@@ -72,8 +73,8 @@ export default function HypeMeter({ workshopId }: { workshopId: number }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label={`Entusiasmo per questo laboratorio: ${counts.totale} voti`}>
-      {btn("mi_piace", "Mi piace", "👍", counts.mi_piace)}
-      {btn("entusiasta", "Sono entusiasta", "🤩", counts.entusiasta)}
+      {btn("mi_piace", "Mi piace", <Heart className="h-4 w-4" aria-hidden />, counts.mi_piace)}
+      {btn("entusiasta", "Sono entusiasta", <Sparkles className="h-4 w-4" aria-hidden />, counts.entusiasta)}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 
 /**
  * Banner assistenza via email (punto 27): visibile su tutte le pagine,
@@ -60,9 +61,9 @@ export default function SupportBanner() {
           type="button"
           onClick={chiudi}
           aria-label="Chiudi il banner di assistenza"
-          className="flex h-8 w-8 items-center justify-center rounded-full text-inchiostro/50 hover:bg-inchiostro/10"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-inchiostro/70 hover:bg-inchiostro/10"
         >
-          ✕
+          <X className="h-5 w-5" aria-hidden />
         </button>
       </div>
     </div>
