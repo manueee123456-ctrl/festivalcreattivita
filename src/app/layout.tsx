@@ -8,6 +8,7 @@ import ThemeProvider from "@/components/ThemeProvider";
 import CookieBanner from "@/components/CookieBanner";
 import PromoStrip from "@/components/PromoStrip";
 import SupportBanner from "@/components/SupportBanner";
+import MusicProvider from "@/components/MusicProvider";
 
 /**
  * Verifica Google Search Console: si attiva impostando
@@ -60,12 +61,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="sea-bar h-2 w-full" aria-hidden="true" />
         <ToastProvider>
           <ThemeProvider>
-            <Navbar />
-            <PromoStrip />
-            <main className="min-h-[70vh] overflow-x-clip">{children}</main>
-            <SupportBanner />
-            <Footer />
-            <CookieBanner />
+            <MusicProvider>
+              <Navbar />
+              <PromoStrip />
+              <main className="min-h-[70vh] overflow-x-clip">{children}</main>
+              <SupportBanner />
+              <Footer />
+              <CookieBanner />
+            </MusicProvider>
           </ThemeProvider>
         </ToastProvider>
       </body>

@@ -18,6 +18,21 @@ schede delle tracce):
 Durate verificate con ffprobe: 2:28, 1:54, 1:40, 1:53 — corrispondono ai
 dati Mixkit.
 
-Il player (`src/components/AudioPlayer.tsx`) ha play/pausa e volume per ogni
-traccia, una sola traccia alla volta, e la voce "Crediti musicali".
+Traccia piano unificata (2026-12-13): Manuel ha detto "quella migliore"
+tra "Classical 3" di Jonny S. (demo) e "Classical vibes 2" di Grigoriy
+Nuzhny (sorgente). Scelta del coordinatore: "Classical vibes 2" ovunque
+(sito, demo, app), mp3 già pronto e coerente con le altre tre tracce.
+
+Player unico per tutto il sito (`src/components/MusicProvider.tsx`, nel
+layout): pulsante "Musica" accendi/spegni nella barra fissa, presente su
+tutte le pagine, senza coprire contenuti o CTA. La sezione musica della
+home (`src/components/AudioPlayer.tsx`) usa lo stesso player: una sola
+traccia alla volta, a fine traccia passa alla successiva, volume condiviso,
+voce "Crediti musicali". Navigando tra le pagine la musica non si resetta.
 Nessun autoplay: la riproduzione parte solo se l'utente preme play.
+Se un mp3 non è ancora sul sito live, il player si ferma con grazia e
+segnala "File audio non disponibile al momento".
+
+I 4 mp3 sono binari: sul sito live vanno caricati da GitHub web in
+`public/audio/` con questi nomi esatti, perché il push snapshot del
+coordinatore accetta solo file di testo.

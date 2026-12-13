@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LOGO_FESTIVAL_DATA_URI } from "@/lib/logo-data";
 import ThemeToggles from "@/components/ThemeToggles";
-import { Menu, Radio, X } from "lucide-react";
+import { useMusic } from "@/components/MusicProvider";
+import { Menu, Music, Pause, Play, Radio, X } from "lucide-react";
 
 type Role = "user" | "admin" | "controllore" | "helper";
 type Me = { id: number; nome: string; cognome: string; email: string; role: Role };
@@ -18,6 +19,7 @@ export default function Navbar() {
   const [radioNuovi, setRadioNuovi] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const musica = useMusic();
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -78,6 +80,22 @@ export default function Navbar() {
         </Link>
 
         <div className="flex items-center gap-1">
+          {/* Musica accendi/spegni: presente su tutte le pagine, nella barra
+              fissa, senza coprire contenuti o CTA. Niente autoplay. */}
+          <button
+            type="button"
+            onClick={musica.toggle}
+            aria-pressed={musica.inRiproduzione}
+            aria-label={musica.inRiproduzione ? "Spegni la musica del festival" : "Accendi la musica del festival"}
+            title={musica.errore ? "Musica non disponibile al momento" : musica.inRiproduzione ? "Musica accesa: tocca per spegnere" : "Musica spenta: tocca per accendere"}
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold transition-colors duration-150 ${
+              musica.inRiproduzione ? "bg-danger text-white" : "bg-surface-raised text-inchiostro hover:bg-sabbia/60"
+            }`}
+          >
+            <Music className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="hidden sm:inline">Musica</span>
+            {musica.inRiproduzione ? <Pause className="h-4 w-4 shrink-0" aria-hidden /> : <Play className="h-4 w-4 shrink-0" aria-hidden />}
+          </button>
           <ThemeToggles />
           <button
             className="btn-ghost !min-h-[44px] !min-w-[44px] !px-3 !py-2 md:hidden"
