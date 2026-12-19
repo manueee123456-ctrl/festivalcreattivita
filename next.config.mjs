@@ -25,6 +25,7 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { remotePatterns: [] },
+  experimental: { optimizePackageImports: ["lucide-react"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

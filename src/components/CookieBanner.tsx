@@ -70,9 +70,9 @@ export default function CookieBanner() {
           <strong>Non usiamo cookie di profilazione né strumenti di analytics.</strong>{" "}
           Puoi accettare, rifiutare o scegliere per finalità: la scelta vale 6 mesi e puoi
           cambiarla in ogni momento dal link “Gestisci cookie” nel footer.{" "}
-          <Link href="/privacy" className="font-bold text-mare underline">
-            Leggi l&apos;informativa privacy e cookie →
-          </Link>
+          <Link href="/privacy" className="font-bold text-mare underline">Informativa privacy</Link>
+          {" · "}
+          <Link href="/cookie" className="font-bold text-mare underline">Cookie policy</Link>
         </p>
 
         {personalizza && (
@@ -121,10 +121,12 @@ export default function CookieBanner() {
             </>
           ) : (
             <>
-              <button type="button" className="btn-primary flex-1" onClick={() => scegli({ funzionalita: true })}>
+              {/* Garante 2021: Accetta/Rifiuta/Personalizza pari livello,
+                  stessa dimensione e stesso peso grafico (anche mobile). */}
+              <button type="button" className="btn-secondary flex-1" onClick={() => scegli({ funzionalita: true })}>
                 Accetta
               </button>
-              <button type="button" className="btn-ghost flex-1" onClick={() => scegli({ funzionalita: false })}>
+              <button type="button" className="btn-secondary flex-1" onClick={() => scegli({ funzionalita: false })}>
                 Rifiuta
               </button>
               <button type="button" className="btn-ghost flex-1" onClick={() => setPersonalizza(true)}>

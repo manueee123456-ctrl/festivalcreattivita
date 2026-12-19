@@ -2,147 +2,167 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Informativa privacy e cookie — Creattività, Miramare (Rimini)",
+  title: "Informativa privacy — Creattività, Miramare (Rimini)",
   description:
-    "Informativa privacy e cookie del festival Creattività (GDPR e linee guida del Garante Privacy 10 giugno 2021).",
+    "Informativa privacy del festival Creattività: titolare, dati di account e prenotazioni di minori 10–14 anni, fornitori Brevo/Turso, diritti GDPR. Niente analytics.",
 };
 
 /**
- * Informativa privacy e cookie — sintesi informativa, non consulenza legale.
- * Regole applicate (Garante Privacy, linee guida 10 giugno 2021):
- * niente traccianti non tecnici prima del consenso; X = rifiuto; Accetta e
- * Rifiuta ugualmente visibili; granulare tutto disattivato di default;
- * niente scroll-consent, niente cookie wall; scelta ricordata 6 mesi;
- * cambio scelta in ogni momento dal footer. Niente analytics.
+ * Informativa privacy (GDPR artt. 12–14). Sintesi informativa, non
+ * consulenza legale. I punti tra [parentesi quadre] sono dati reali
+ * ancora da confermare da parte degli organizzatori: non inventarli.
+ * Cookie: pagina separata /cookie (Garante 10 giugno 2021).
  */
+function DaCompletare({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded-[3px] bg-sole px-1.5 py-0.5 font-bold text-[#123240]">
+      [Da completare: {children}]
+    </span>
+  );
+}
+
 export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="poster text-5xl sm:text-6xl">Informativa privacy e cookie</h1>
-      <p className="mt-2 text-sm font-bold text-mare">
-        Sintesi informativa, non consulenza legale. Per dubbi o richieste sui tuoi dati
-        scrivi a <a className="underline" href="mailto:info@creattivita-miramare.it">info@creattivita-miramare.it</a>.
+      <h1 className="poster text-5xl sm:text-6xl">Informativa privacy</h1>
+      <p className="mt-2 text-[15px] font-bold text-mare">
+        Ultimo aggiornamento: 19 dicembre 2026. Sintesi informativa, non consulenza legale.
+        Per i cookie vedi la <Link href="/cookie" className="underline">cookie policy</Link>.
       </p>
 
       <section className="card mt-8 space-y-4 leading-relaxed">
-        <h2 className="poster text-3xl">1. Chi tratta i tuoi dati</h2>
+        <h2 className="poster text-3xl">1. Chi tratta i tuoi dati (titolare)</h2>
         <p>
-          Il titolare del trattamento è il gruppo di volontari civici Ci.Vi.Vo. “Creattività”
-          (Miramare, Rimini), organizzatore del festival Creattività — Festival della Didattica
-          Creativa (2–4 settembre 2027), insieme alla Scuola Secondaria di 1° grado Agostino
-          Di Duccio e all&apos;Istituto Comprensivo. Contatto:{" "}
-          <a className="font-bold text-mare underline" href="mailto:info@creattivita-miramare.it">
-            info@creattivita-miramare.it
-          </a>
-          .
+          Il festival Creattività — Festival della Didattica Creativa (2–4 settembre 2027,
+          Miramare, Rimini) è organizzato dai volontari civici Ci.Vi.Vo. “Creattività” con la
+          Scuola Secondaria di 1° grado Agostino Di Duccio, l&apos;Istituto Comprensivo, il
+          Comune di Rimini e realtà locali. Il titolare del trattamento è{" "}
+          <DaCompletare>denominazione esatta e forma giuridica del titolare, sede legale,
+          codice fiscale/P.IVA se esiste</DaCompletare>. Contatto privacy:{" "}
+          <DaCompletare>email privacy reale e monitorata — verificare se
+          info@creattivita-miramare.it esiste davvero</DaCompletare>.{" "}
+          <DaCompletare>referente privacy/DPO se nominato; ruoli di Scuola, Istituto
+          Comprensivo e Comune (titolari congiunti o no)</DaCompletare>.
         </p>
 
-        <h2 className="poster text-3xl">2. Quali dati raccogliamo e perché</h2>
+        <h2 className="poster text-3xl">2. Minori 10–14 anni: account del genitore</h2>
+        <p>
+          In Italia l&apos;età per il consenso digitale autonomo è 14 anni (art. 8 GDPR e
+          art. 2-quinquies Codice privacy). Per questo l&apos;account sul sito lo crea un{" "}
+          <strong>genitore o chi ha la responsabilità genitoriale</strong> (o un maggiorenne
+          autorizzato), che dichiara questa qualità in registrazione e prenota per i ragazzi
+          di 10–14 anni. Non chiediamo ai minori di creare un account da soli.
+        </p>
+
+        <h2 className="poster text-3xl">3. Quali dati raccogliamo, perché, con quale base giuridica</h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong>Account:</strong> nome, cognome, email e password (memorizzata solo in forma
-            cifrata, hash bcrypt) per gestire accesso, prenotazioni e comunicazioni del festival.
+            <strong>Account del genitore/responsabile:</strong> nome, cognome, email, password
+            (solo hash bcrypt, mai in chiaro). Finalità: accesso, prenotazioni, QR di ingresso,
+            email di servizio. Base giuridica: esecuzione del servizio richiesto (art. 6.1.b GDPR).
           </li>
           <li>
-            <strong>Prenotazioni:</strong> nome, cognome ed età (10–14 anni) del partecipante e
-            info in più facoltative (es. allergie) per organizzare i laboratori in sicurezza.
+            <strong>Verifica email e reset password:</strong> codice OTP di 6 cifre, valido 10
+            minuti, salvato solo in forma di hash, con limiti anti-abuso.
           </li>
           <li>
-            <strong>Lista d&apos;attesa:</strong> gli stessi dati del partecipante, per avvisarti
-            via email quando si libera un posto.
+            <strong>Prenotazioni e lista d&apos;attesa:</strong> per ogni partecipante nome,
+            cognome ed età (solo 10–14 anni, da menù). Finalità: organizzare i laboratori,
+            gestire i posti in modo sicuro, controllo accessi con QR personale. Base giuridica:
+            esecuzione del servizio richiesto dal genitore (art. 6.1.b).
           </li>
           <li>
-            <strong>Diario del festival e valigia:</strong> restano solo sul tuo dispositivo
-            (localStorage del browser) e non vengono inviati ai nostri server.
+            <strong>Info in più facoltative</strong> (es. allergie, intolleranze, esigenze
+            particolari): possono essere dati sulla salute, categoria particolare (art. 9 GDPR).
+            Scrivile solo se servono per la sicurezza; le vede solo lo staff autorizzato{" "}
+            <DaCompletare>chi esattamente accede a prenotazioni e info allergie</DaCompletare>{" "}
+            e vanno cancellate rapidamente dopo il festival. Base giuridica: consenso esplicito
+            del genitore che le fornisce (art. 9.2.a).
           </li>
           <li>
-            <strong>Staff Radio:</strong> i messaggi della chat interna sono visibili solo allo
-            staff (admin, helper, controllori).
+            <strong>Email di servizio</strong> (verifica, conferma prenotazione, lista
+            d&apos;attesa, avvisi del festival): inviate tramite Brevo (vedi §5). Niente
+            newsletter di marketing senza un consenso separato.
+          </li>
+          <li>
+            <strong>Diario, valigia, backstage, tema, animazioni:</strong> restano solo sul tuo
+            dispositivo (localStorage), non arrivano ai nostri server. Vedi{" "}
+            <Link href="/cookie" className="font-bold text-mare underline">cookie policy</Link>.
+          </li>
+          <li>
+            <strong>Staff Radio:</strong> chat interna visibile solo allo staff autorizzato
+            (admin, helper, controllori).
+          </li>
+          <li>
+            <strong>Foto e video al festival:</strong>{" "}
+            <DaCompletare>se e come verranno scattate foto/video, liberatorie dei genitori,
+            dove saranno pubblicate</DaCompletare>.
           </li>
         </ul>
         <p>
-          Base giuridica: esecuzione del servizio richiesto (iscrizione e prenotazioni) e
-          consenso per le comunicazioni via email. I dati dei minori sono forniti dal genitore
-          o da chi ne ha la responsabilità, che prenota per loro.
+          Non usiamo Google Analytics né altri strumenti di analytics, profilazione o
+          pubblicità. L&apos;indicizzazione su Google (SEO/Search Console) non è tracciamento
+          degli utenti e non installa cookie.
         </p>
 
-        <h2 className="poster text-3xl">3. Per quanto li conserviamo</h2>
+        <h2 className="poster text-3xl">4. Per quanto li conserviamo</h2>
         <p>
-          I dati di account e prenotazioni sono conservati per la durata del festival e per il
-          tempo necessario a gestire eventuali richieste successive, poi cancellati o anonimizzati.
-          Puoi chiedere in ogni momento la cancellazione del tuo account scrivendo a{" "}
-          <a className="font-bold text-mare underline" href="mailto:info@creattivita-miramare.it">
-            info@creattivita-miramare.it
-          </a>
-          .
+          Account e prenotazioni servono per organizzare il festival e gestire richieste
+          successive; poi vanno cancellati o anonimizzati. I tempi precisi sono{" "}
+          <DaCompletare>tempi di conservazione decisi dagli organizzatori, es. cancellazione
+          account/prenotazioni entro X mesi dalla fine del festival; info allergie cancellate
+          subito dopo</DaCompletare>. Puoi chiedere in ogni momento la cancellazione del tuo
+          account (vedi §6).
         </p>
 
-        <h2 className="poster text-3xl">4. Con chi li condividiamo</h2>
+        <h2 className="poster text-3xl">5. Fornitori e trasferimenti</h2>
         <p>
-          I dati non vengono venduti né ceduti a terzi per finalità di marketing. Sono
-          trattati dai fornitori tecnici necessari al funzionamento del sito (hosting, database
-          Turso, invio email transazionali via Brevo) con le garanzie previste dal GDPR.
-          Non usiamo strumenti di analytics né di profilazione pubblicitaria.
+          I dati non vengono venduti né ceduti per marketing. Li trattano, come responsabili
+          del trattamento (art. 28 GDPR), i fornitori tecnici necessari:
         </p>
-
-        <h2 className="poster text-3xl">5. I tuoi diritti</h2>
-        <p>
-          Hai diritto di accedere ai tuoi dati, rettificarli, cancellarli, limitarne il
-          trattamento, opporti al trattamento e riceverne copia (portabilità), e di revocare
-          il consenso in ogni momento senza pregiudicare la liceità del trattamento svolto
-          prima della revoca. Hai inoltre diritto di proporre reclamo al Garante per la
-          protezione dei dati personali (www.garanteprivacy.it).
-        </p>
-
-        <h2 className="poster text-3xl">6. Cookie: cosa usiamo</h2>
-        <p>
-          Questo sito usa <strong>solo cookie tecnici</strong> e, se lo consenti, funzionalità
-          di terze parti <strong>non analitiche</strong>. Non installiamo cookie di profilazione
-          e non usiamo Google Analytics né altri strumenti di analytics o tracciamento.
-        </p>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b text-left">
-              <th className="py-2 pr-2">Categoria</th>
-              <th className="py-2 pr-2">Cosa fa</th>
-              <th className="py-2">Consenso</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="border-b align-top">
-              <td className="py-2 pr-2 font-bold">Tecnici (sempre attivi)</td>
-              <td className="py-2 pr-2">Sessione di accesso (cookie HTTP-only), sicurezza del sito.</td>
-              <td className="py-2">Non richiesto: sono necessari al funzionamento.</td>
-            </tr>
-            <tr className="border-b align-top">
-              <td className="py-2 pr-2 font-bold">Funzionalità di terze parti</td>
-              <td className="py-2 pr-2">Mappa interattiva (tile OpenStreetMap via Leaflet): carica contenuti da server esterni.</td>
-              <td className="py-2">Richiesto: disattivata di default, si attiva solo con il tuo consenso.</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <h2 className="poster text-3xl">7. Come funziona il banner cookie</h2>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Il banner appare al primo accesso: puoi <strong>accettare</strong>, <strong>rifiutare</strong> o <strong>personalizzare</strong> per finalità.</li>
-          <li>Chiudere il banner con la <strong>X</strong> equivale a un <strong>rifiuto</strong>: si continua senza funzionalità non tecniche.</li>
-          <li>Le caselle della scelta granulare sono <strong>tutte disattivate di default</strong>: nulla si attiva se non lo scegli tu.</li>
-          <li>Niente consenso da scroll e niente cookie wall: puoi usare il sito anche rifiutando tutto.</li>
-          <li>La tua scelta è ricordata per <strong>6 mesi</strong> e non ti verrà riproposto il banner prima.</li>
-          <li>Puoi cambiare la scelta in ogni momento dal link <strong>“Gestisci cookie”</strong> nel footer di ogni pagina.</li>
+          <li><strong>Netlify</strong> — hosting del sito. <DaCompletare>regione hosting/funzioni e DPA</DaCompletare>.</li>
+          <li><strong>Turso</strong> — database (account, prenotazioni). <DaCompletare>regione del database e DPA</DaCompletare>.</li>
+          <li>
+            <strong>Brevo</strong> — email transazionali (OTP, conferme).{" "}
+            <DaCompletare>DPA accettato? Tracciamento aperture/click disattivato per le email
+            alle famiglie?</DaCompletare> Brevo può usare sub-responsabili anche fuori dallo
+            Spazio economico europeo con garanzie GDPR (clausole contrattuali standard/DPF).
+          </li>
+          <li>
+            <strong>OpenStreetMap</strong> — tile della mappa, solo con il tuo consenso alla
+            categoria “Funzionalità” (vedi cookie policy): il tuo browser contatta
+            tile.openstreetmap.org.
+          </li>
         </ul>
         <p>
-          Per cambiare la scelta adesso:{" "}
-          <Link href="/" className="font-bold text-mare underline">
-            torna alla home
-          </Link>{" "}
-          e usa “Gestisci cookie” nel footer.
+          <DaCompletare>trasferimenti extra-UE effettivi di ciascun fornitore e garanzie
+          applicate, da verificare nei rispettivi DPA</DaCompletare>.
         </p>
 
-        <h2 className="poster text-3xl">8. Sicurezza</h2>
+        <h2 className="poster text-3xl">6. I tuoi diritti</h2>
         <p>
-          Le password sono memorizzate solo come hash, le sessioni usano cookie HTTP-only e i
-          codici di verifica (OTP) sono validi 10 minuti e salvati solo in forma di hash.
+          Hai diritto di accesso, rettifica, cancellazione, limitazione, opposizione e
+          portabilità dei tuoi dati (artt. 15–22 GDPR), e di revocare in ogni momento un
+          consenso dato, senza pregiudicare la liceità del trattamento precedente. Per
+          esercitarli scrivi al contatto privacy del §1: rispondiamo entro un mese. Hai anche
+          diritto di reclamo al Garante per la protezione dei dati personali
+          (www.garanteprivacy.it).
+        </p>
+
+        <h2 className="poster text-3xl">7. Sicurezza</h2>
+        <p>
+          Password solo come hash bcrypt; sessione con cookie HTTP-only; codici OTP brevi,
+          hashati e con limiti di tentativi; decremento dei posti atomico anti-overbooking;
+          intestazioni di sicurezza HTTP. Nessun sistema è perfetto: se noti un problema,
+          segnalacelo al contatto privacy.
+        </p>
+
+        <h2 className="poster text-3xl">8. Modifiche</h2>
+        <p>
+          Se cambiamo in modo rilevante questa informativa o gli strumenti usati, aggiorniamo
+          questa pagina (e, per i cookie, riproponiamo la scelta). La data in alto indica
+          l&apos;ultima versione.
         </p>
       </section>
     </div>

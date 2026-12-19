@@ -52,10 +52,11 @@ export default function Footer() {
           </ul>
           <p className="font-bold mt-4 mb-2">Privacy e cookie</p>
           <ul className="text-white/80 text-sm space-y-1">
-            <li><Link className="underline" href="/privacy">Informativa privacy e cookie</Link></li>
+            <li><Link className="underline" href="/privacy">Informativa privacy</Link></li>
+            <li><Link className="underline" href="/cookie">Cookie policy</Link></li>
             <li>
               <button type="button" className="underline" onClick={openCookieBanner}>
-                Gestisci cookie
+                Preferenze cookie
               </button>
             </li>
           </ul>

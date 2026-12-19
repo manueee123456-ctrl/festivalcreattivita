@@ -308,6 +308,10 @@ export default function BookingForm({
                       onChange={(e) => setP(i, { extraInfo: e.target.value })}
                       placeholder="Es. allergie, intolleranze, esigenze particolari, note per gli organizzatori…"
                     />
+                    <span className="mt-1 block text-xs text-inchiostro/70">
+                      Scrivi solo ciò che serve per la sicurezza (es. allergie): sono dati sulla
+                      salute, li vede solo lo staff autorizzato. Vedi informativa privacy.
+                    </span>
                     <span className="mt-1 block text-right text-xs text-inchiostro/70">
                       {p.extraInfo.length}/{MAX_EXTRA_INFO}
                     </span>
@@ -326,6 +330,7 @@ export default function BookingForm({
               )}
               <p className="-mt-1 text-xs text-inchiostro/70">
                 Il festival è pensato per ragazze e ragazzi dai 10 ai 14 anni. Puoi prenotare fino a {MAX_PARTECIPANTI} partecipanti alla volta.
+                Prenotando dichiari di essere il genitore/responsabile dei partecipanti (o di avere la sua autorizzazione).
               </p>
 
               {/* 3+4+7. Text state swaps + confetti + success check */}

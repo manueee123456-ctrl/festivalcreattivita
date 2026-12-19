@@ -478,3 +478,23 @@ html.dark .mi-shimmer-text {
   outline-offset: 2px;
 }
 html.dark :focus-visible { outline-color: #93eaf1; }
+
+/* ---------- Bottoni animati quasi tutti (Manuel 19/12 sera) ----------
+   Ogni <button> e link-bottone: transizione breve transform/opacity/
+   colore, pressione con scale 0.97 (mai scale(0), skill Emil), hover
+   solo con puntatore fine. Rispetta no-anim/reduced-motion sopra. */
+button:not(:disabled), a.btn-primary, a.btn-secondary, a.btn-ghost, [role="button"] {
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+button:not(:disabled):active, [role="button"]:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover { filter: brightness(1.04); }
+  footer a, nav a { transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+  footer a:hover { transform: translateX(2px); }
+}
+
+/* Footer: link e Preferenze cookie toccabili anche da telefono (≥44px),
+   stessi link di desktop (parità mobile/desktop). */
+footer ul a, footer ul button { display: inline-flex; min-height: 44px; align-items: center; }

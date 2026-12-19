@@ -24,10 +24,10 @@ export default async function SponsorPage() {
   const sponsor = lista.filter((s) => s.tipo === "sponsor");
 
   const organizzatori = [
-    { nome: "Ci.Vi.Vo. Creattività", ruolo: "Volontari civici che organizzano il festival", tile: "bg-danger text-white" },
-    { nome: "Scuola Agostino Di Duccio", ruolo: "Scuola secondaria di 1° grado, base del festival", tile: "bg-mare text-white" },
-    { nome: "Istituto Comprensivo", ruolo: "Rete delle scuole del quartiere", tile: "bg-turchese-700 text-white" },
-    { nome: "Comune di Rimini", ruolo: "Comune", tile: "bg-foglia-700 text-white" },
+    { nome: "Ci.Vi.Vo. Creattività", ruolo: "Volontari civici che organizzano il festival", tile: "border-t-danger" },
+    { nome: "Scuola Agostino Di Duccio", ruolo: "Scuola secondaria di 1° grado, base del festival", tile: "border-t-mare" },
+    { nome: "Istituto Comprensivo", ruolo: "Rete delle scuole del quartiere", tile: "border-t-turchese-700" },
+    { nome: "Comune di Rimini", ruolo: "Comune", tile: "border-t-foglia-700" },
   ];
 
   return (
@@ -48,15 +48,15 @@ export default async function SponsorPage() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pb-14">
-        {/* 1. Organizzatori: tessere colore piene, gerarchia prima dei loghi */}
+        {/* 1. Organizzatori: card chiare bordo colore (70/20/10), prima dei loghi */}
         <section className="mt-10" aria-label="Organizzatori">
           <h2 className="poster text-4xl sm:text-5xl">Organizzatori</h2>
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {organizzatori.map((o, i) => (
               <Reveal key={o.nome} className="h-full">
-                <article className={`tile h-full p-5 ${o.tile} ${i === 1 ? "rotate-[1.5deg]" : ""}`}>
+                <article className={`tile h-full border-t-[6px] bg-surface-raised p-5 text-inchiostro ${o.tile} ${i === 1 ? "rotate-[1.5deg]" : ""}`}>
                   <h3 className="text-xl font-extrabold leading-snug">{o.nome}</h3>
-                  <p className="mt-1 text-[15px] opacity-90">{o.ruolo}</p>
+                  <p className="mt-1 text-[15px] text-inchiostro/70">{o.ruolo}</p>
                 </article>
               </Reveal>
             ))}
@@ -116,9 +116,9 @@ export default async function SponsorPage() {
         </section>
 
         <Reveal>
-          <div className="tile mt-14 bg-mare p-6 text-white sm:p-8">
+          <div className="tile mt-14 border-t-[6px] border-t-mare bg-sabbia p-6 text-inchiostro sm:p-8">
             <h2 className="poster text-4xl sm:text-5xl">Vuoi sostenere Creattività?</h2>
-            <p className="mt-3 max-w-2xl text-lg text-white/85">
+            <p className="mt-3 max-w-2xl text-lg text-inchiostro/80">
               Il festival è gratuito per le famiglie: ogni contributo aiuta a comprare
               materiali, organizzare laboratori e tenere tutto aperto a tutti.
             </p>

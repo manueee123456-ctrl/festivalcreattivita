@@ -325,7 +325,17 @@ export default function WorkshopsPage() {
 
     {/* Popup guida login: il laboratorio scelto resta salvato nel ritorno */}
     {guidaWorkshop && (
-      <GuidaLoginPopup workshop={guidaWorkshop} onClose={() => setGuidaWorkshop(null)} />
+      <GuidaLoginPopup
+        workshop={guidaWorkshop}
+        onClose={() => setGuidaWorkshop(null)}
+        onAuth={(user) => {
+          // Dopo login/OTP nel popup: riapri subito Prenota per questo lab.
+          setMe({ nome: user.nome, cognome: user.cognome });
+          setBookingMode(guidaWorkshop.postiDisponibili <= 0 ? "attesa" : "prenota");
+          setBookingWorkshop(guidaWorkshop);
+          setGuidaWorkshop(null);
+        }}
+      />
     )}
 
     {/* Popup prenotazione: caratteristiche + fino a 3 partecipanti (nome, cognome, età 10-14, info in più) o lista d'attesa */}

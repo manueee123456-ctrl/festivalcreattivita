@@ -7,6 +7,7 @@ import { LOGO_FESTIVAL_DATA_URI } from "@/lib/logo-data";
 import ThemeToggles from "@/components/ThemeToggles";
 import { useMusic } from "@/components/MusicProvider";
 import { Menu, Music, Pause, Play, Radio, X } from "lucide-react";
+import { useAuthDialog } from "@/components/AuthDialog";
 
 type Role = "user" | "admin" | "controllore" | "helper";
 type Me = { id: number; nome: string; cognome: string; email: string; role: Role };
@@ -20,6 +21,16 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const musica = useMusic();
+  const openAuth = useAuthDialog();
+
+  useEffect(() => {
+    const onAuth = () => {
+      fetch("/api/auth/me").then((r) => (r.ok ? r.json() : null))
+        .then((d) => setMe(d?.user ?? null)).catch(() => {});
+    };
+    window.addEventListener("creattivita:auth", onAuth);
+    return () => window.removeEventListener("creattivita:auth", onAuth);
+  }, []);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -98,7 +109,7 @@ export default function Navbar() {
           </button>
           <ThemeToggles />
           <button
-            className="btn-ghost !min-h-[44px] !min-w-[44px] !px-3 !py-2 md:hidden"
+            className="btn-ghost !min-h-[44px] !min-w-[44px] !px-3 !py-2 lg:hidden"
             onClick={() => setOpen(!open)}
             aria-label={open ? "Chiudi menu" : "Apri menu"}
             aria-expanded={open}
@@ -110,7 +121,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        <nav className={`${open ? "flex" : "hidden"} absolute left-0 right-0 top-full max-h-[calc(100dvh-64px)] flex-col items-stretch gap-1 overflow-y-auto border-b border-inchiostro/10 bg-crema p-4 shadow-lg md:static md:flex md:max-h-none md:flex-row md:items-center md:gap-1 md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none`}>
+        <nav className={`${open ? "flex" : "hidden"} absolute left-0 right-0 top-full max-h-[calc(100dvh-64px)] flex-col items-stretch gap-1 overflow-y-auto border-b border-inchiostro/10 bg-crema p-4 shadow-lg lg:static lg:flex lg:max-h-none lg:flex-row lg:items-center lg:gap-1 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}>
           <Link className={link} href="/workshops" onClick={close}>Laboratori</Link>
           <Link className={link} href="/mappa" onClick={close}>Mappa</Link>
           <Link className={link} href="/#luoghi" onClick={close}>Luoghi</Link>
@@ -120,7 +131,7 @@ export default function Navbar() {
           <Link className={link} href="/valigia" onClick={close}>Valigia</Link>
           {me ? (
             <>
-              <span className="px-3 pt-3 text-xs font-bold uppercase tracking-wide text-inchiostro/70 md:hidden">La tua area</span>
+              <span className="px-3 pt-3 text-xs font-bold uppercase tracking-wide text-inchiostro/70 lg:hidden">La tua area</span>
               <Link className={link} href="/mie-prenotazioni" onClick={close}>Le mie prenotazioni</Link>
               {isStaff && (
                 <Link className={link} href="/radio" onClick={close}>
@@ -137,8 +148,8 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link className="btn-ghost !py-2" href="/login" onClick={close}>Accedi</Link>
-              <Link className="btn-primary !py-2" href="/register" onClick={close}>Iscriviti gratis</Link>
+              <button type="button" className="btn-ghost !py-2" onClick={() => { close(); openAuth("login"); }}>Accedi</button>
+              <button type="button" className="btn-primary !py-2" onClick={() => { close(); openAuth("register"); }}>Iscriviti gratis</button>
             </>
           )}
         </nav>

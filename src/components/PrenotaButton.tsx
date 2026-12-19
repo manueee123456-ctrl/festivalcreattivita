@@ -5,27 +5,28 @@
  * Manuel 19/12: niente sezione prenotazione separata — il click apre
  * direttamente il POPUP di prenotazione per quel laboratorio, con le
  * sue caratteristiche e i campi partecipante (BookingForm).
- * Se non sei loggato, il popup guida ad accedere/iscriverti senza
- * perdere il laboratorio scelto: dopo il login torni su
- * /workshops?prenota=<id> e il popup si riapre da solo.
+ * Se non sei loggato, il popup guida ad accedere/iscriverti nel popup
+ * auth (header/Prenota, Manuel 19/12 sera) senza perdere il laboratorio:
+ * dopo login/registrazione OTP il popup prenotazione si riapre da solo
+ * sulla stessa pagina. Le rotte /login e /register restano fallback.
  * Posti esauriti: lo stesso popup gestisce la lista d'attesa.
  */
 import { useCallback, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Workshop } from "@/db";
 import BookingForm, { Caratteristiche } from "@/components/BookingForm";
 import { useDialog } from "@/components/useDialog";
 import { useToast } from "@/components/interactions/Toast";
 import { X } from "lucide-react";
+import { useAuthDialog, type AuthUser } from "@/components/AuthDialog";
 
 type Me = { nome: string; cognome: string };
 
 /** Popup guida per chi non è loggato: non perde il laboratorio scelto. */
-export function GuidaLoginPopup({ workshop, onClose }: { workshop: Workshop; onClose: () => void }) {
+export function GuidaLoginPopup({ workshop, onClose, onAuth }: { workshop: Workshop; onClose: () => void; onAuth: (user: AuthUser) => void }) {
   const close = useCallback(onClose, [onClose]);
   const ref = useDialog<HTMLDivElement>(close);
-  const ritorno = encodeURIComponent(`/workshops?prenota=${workshop.id}`);
+  const openAuth = useAuthDialog();
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-[#123240]/60 sm:items-center sm:p-4"
@@ -60,12 +61,12 @@ export function GuidaLoginPopup({ workshop, onClose }: { workshop: Workshop; onC
           l&apos;accesso il popup di prenotazione si riapre da solo.
         </p>
         <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Link href={`/login?next=${ritorno}`} className="btn-primary w-full">
+          <button type="button" className="btn-primary w-full" onClick={() => { onClose(); openAuth("login", onAuth); }}>
             Accedi e prenota
-          </Link>
-          <Link href={`/register?next=${ritorno}`} className="btn-secondary w-full">
+          </button>
+          <button type="button" className="btn-secondary w-full" onClick={() => { onClose(); openAuth("register", onAuth); }}>
             Iscriviti gratis
-          </Link>
+          </button>
         </div>
         <button type="button" className="btn-ghost mt-2 w-full" onClick={onClose}>
           Torna ai laboratori
@@ -136,7 +137,13 @@ export default function PrenotaButton({
       <button type="button" className={className} onClick={() => void apri()} disabled={busy}>
         {busy ? "Un attimo…" : testo}
       </button>
-      {guida && <GuidaLoginPopup workshop={workshop} onClose={() => setGuida(false)} />}
+      {guida && (
+        <GuidaLoginPopup
+          workshop={workshop}
+          onClose={() => setGuida(false)}
+          onAuth={(user) => { setMe({ nome: user.nome, cognome: user.cognome }); setAperto(true); }}
+        />
+      )}
       {aperto && me && (
         <BookingForm
           workshop={workshop}

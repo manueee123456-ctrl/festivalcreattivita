@@ -16,6 +16,7 @@ export default function RegisterPage() {
   const toast = useToast();
   const [form, setForm] = useState({ nome: "", cognome: "", email: "", password: "" });
   const [consenso, setConsenso] = useState(false);
+  const [genitore, setGenitore] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -43,6 +44,10 @@ export default function RegisterPage() {
 
   async function submitStep1(e: React.FormEvent) {
     e.preventDefault();
+    if (!genitore) {
+      fail("L'account va creato da un genitore/responsabile o da un maggiorenne: conferma la dichiarazione.");
+      return;
+    }
     if (!consenso) {
       fail("Per iscriverti devi accettare l'informativa privacy.");
       return;
@@ -125,7 +130,7 @@ export default function RegisterPage() {
             <p className="mt-1 text-sm text-inchiostro/70">Un account per prenotare i laboratori del festival. Ti mandiamo un codice di verifica via email e un&apos;email di benvenuto.</p>
             {error && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
             <form onSubmit={submitStep1} className="mt-6 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                 <label>
                   <span className="label">Nome</span>
                   <input className="input" required minLength={2} value={form.nome} onChange={(e) => set("nome", e.target.value)} autoComplete="given-name" />
@@ -144,12 +149,16 @@ export default function RegisterPage() {
                 <input className="input" type="password" required minLength={8} value={form.password} onChange={(e) => set("password", e.target.value)} autoComplete="new-password" />
                 <span className="text-xs text-inchiostro/70">Minimo 8 caratteri, con una maiuscola, un numero e un carattere speciale.</span>
               </label>
+              <label className="flex items-start gap-3 text-sm">
+                <input type="checkbox" checked={genitore} onChange={(e) => setGenitore(e.target.checked)} required className="mt-1 h-5 w-5 shrink-0 accent-[#0D7A86]" />
+                <span>Sono un genitore/responsabile (o un maggiorenne) e creo l&apos;account per prenotare per ragazzi di 10–14 anni.</span>
+              </label>
               {/* 20. Checkbox check animata per il consenso privacy */}
               <AnimatedCheckbox
                 checked={consenso}
                 onChange={setConsenso}
                 required
-                label="Ho letto l'informativa privacy e acconsento al trattamento dei miei dati per la gestione delle prenotazioni del festival."
+                label="Ho letto l'informativa privacy e la cookie policy e acconsento al trattamento dei miei dati per la gestione delle prenotazioni del festival."
               />
               <button className="btn-primary w-full" disabled={busy}>{busy ? "Invio del codice…" : "Continua: invia il codice"}</button>
             </form>

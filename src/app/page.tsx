@@ -2,7 +2,10 @@ import Link from "next/link";
 import { db, workshops, announcements, sponsors } from "@/db";
 import { asc, desc } from "drizzle-orm";
 import Reveal from "@/components/Reveal";
-import AudioPlayer from "@/components/AudioPlayer";
+import dynamicImport from "next/dynamic";
+import { AuthButton } from "@/components/AuthDialog";
+// Player sotto la piega: chunk separato, fuori dal bundle iniziale home.
+const AudioPlayer = dynamicImport(() => import("@/components/AudioPlayer"));
 import SponsorLogo from "@/components/SponsorLogo";
 import PercorsoLuoghi from "@/components/PercorsoLuoghi";
 import PrenotaButton from "@/components/PrenotaButton";
@@ -29,10 +32,10 @@ export const dynamic = "force-dynamic";
  * tipografia poster (Anton), mosaico FDC come sistema grafico (segmenti,
  * tessere quasi rette, tessera corallo ruotata = scuola ribaltata),
  * percorso scuola → parco → mare come spina dorsale.
- * Ogni sezione ha una struttura diversa: hero poster → banda mare →
- * manifesto scuro → tessere aree → indice-orario → due blocchi emotivi
- * (Cinema notte / Flash Mob sole) → percorso → annunci indice → musica →
- * diario/valigia/backstage → sponsor mosaico → organizzatori tessere.
+ * Colori "di prima" (Manuel 19/12 sera, ricerca Fase A): regola 70/20/10 —
+ * 70% fondi chiari (crema/sabbia/cielo chiaro/bianco), 20% mare/inchiostro
+ * soprattutto testo, 10% accenti saturi in tessere/chip/CTA. Fondo scuro
+ * pieno solo Cinema-notte e footer; struttura manifesto invariata.
  * Animazioni: PosterAnimations (GSAP), contenuto visibile senza JS.
  */
 
@@ -41,35 +44,35 @@ const AREE = [
     titolo: "Arte e Artigianato",
     testo: "Mosaico, antichi mestieri, creazione da zero con artigiani locali: si esce con qualcosa fatto da te.",
     Icon: Palette,
-    tile: "bg-danger text-white",
+    bordo: "border-t-danger", chip: "bg-danger text-white",
     span: "sm:col-span-3",
   },
   {
     titolo: "Natura e Ambiente",
     testo: "Ecologia, esplorazione del territorio e attività nel verde del Parco Spina Verde.",
     Icon: Sprout,
-    tile: "bg-foglia-700 text-white",
+    bordo: "border-t-foglia-700", chip: "bg-foglia-700 text-white",
     span: "sm:col-span-3",
   },
   {
     titolo: "Cucina",
     testo: "Laboratori “mani in pasta”: si impasta, si assaggia, si impara.",
     Icon: ChefHat,
-    tile: "bg-sole text-[#123240]",
+    bordo: "border-t-sole", chip: "bg-sole text-[#123240]",
     span: "sm:col-span-2",
   },
   {
     titolo: "Teatro e Narrazione",
     testo: "Espressione creativa, improvvisazione e lavoro di gruppo.",
     Icon: Drama,
-    tile: "bg-mare text-white",
+    bordo: "border-t-mare", chip: "bg-mare text-white",
     span: "sm:col-span-2",
   },
   {
     titolo: "Sport e Movimento",
     testo: "Giochi all'aperto, orienteering e attività motorie in parco.",
     Icon: Trophy,
-    tile: "bg-turchese-700 text-white",
+    bordo: "border-t-turchese-700", chip: "bg-turchese-700 text-white",
     span: "sm:col-span-2",
   },
 ];
@@ -104,11 +107,11 @@ export default async function Home() {
   const anteprima = lista.filter((w) => w.categoria !== "Evento speciale").slice(0, 6);
   const postiTotali = lista.reduce((s, w) => s + w.postiTotali, 0);
   const organizzatori = [
-    { name: "Ci.Vi.Vo. Creattività", role: "Volontari civici", tile: "bg-danger text-white" },
-    { name: "Scuola Agostino Di Duccio", role: "Scuola secondaria di 1° grado", tile: "bg-mare text-white" },
-    { name: "Istituto Comprensivo", role: "Rete delle scuole del quartiere", tile: "bg-turchese-700 text-white" },
-    { name: "Comune di Rimini", role: "Comune", tile: "bg-foglia-700 text-white" },
-    { name: "Artigiani locali", role: "Artigiani e realtà locali", tile: "bg-sole text-[#123240]" },
+    { name: "Ci.Vi.Vo. Creattività", role: "Volontari civici", tile: "border-t-danger" },
+    { name: "Scuola Agostino Di Duccio", role: "Scuola secondaria di 1° grado", tile: "border-t-mare" },
+    { name: "Istituto Comprensivo", role: "Rete delle scuole del quartiere", tile: "border-t-turchese-700" },
+    { name: "Comune di Rimini", role: "Comune", tile: "border-t-foglia-700" },
+    { name: "Artigiani locali", role: "Artigiani e realtà locali", tile: "border-t-sole" },
   ];
 
   return (
@@ -136,9 +139,9 @@ export default async function Home() {
               <Link href="/workshops" className="btn-primary w-full text-base sm:w-auto">
                 Prenota gratis <ArrowRight className="h-5 w-5" aria-hidden />
               </Link>
-              <Link href="/register" className="btn-ghost w-full text-base sm:w-auto">
+              <AuthButton mode="register" className="btn-ghost w-full text-base sm:w-auto">
                 Iscriviti gratis
-              </Link>
+              </AuthButton>
             </div>
             <p className="mt-5 max-w-xl text-[15px] font-bold text-inchiostro/70">
               Organizzato dai volontari civici Ci.Vi.Vo. “Creattività”, dalla Scuola Agostino
@@ -155,12 +158,12 @@ export default async function Home() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={LOGO_FESTIVAL_DATA_URI} alt="" width={150} height={150} className="h-auto w-full max-w-[150px] object-contain" />
             </div>
-            <div data-mosaic-tile className="tile bg-mare" />
+            <div data-mosaic-tile className="tile bg-cielo" />
             <div data-mosaic-tile className="tile rounded-t-full bg-sole" />
-            <div data-mosaic-tile className="tile bg-turchese" />
+            <div data-mosaic-tile className="tile bg-sabbia" />
             <div data-coral-tile className="tile rotate-[8deg] bg-corallo" />
             <div data-mosaic-tile className="tile col-span-2 bg-cielo" />
-            <div data-mosaic-tile className="tile bg-foglia" />
+            <div data-mosaic-tile className="tile bg-white" />
             <div data-mosaic-tile className="tile col-span-2 flex items-center bg-mare px-4 py-3">
               <span className="poster text-2xl text-white sm:text-3xl">2–4 set 2027</span>
             </div>
@@ -169,8 +172,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Banda mare: dati pratici subito, come un manifesto vero */}
-      <section className="bg-mare text-white" aria-label="Date, luogo e ingresso">
+      {/* Banda dati chiara (sabbia): dati pratici subito, filetti mare */}
+      <section className="border-y-2 border-mare/20 bg-sabbia text-inchiostro" aria-label="Date, luogo e ingresso">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-4 py-5 md:grid-cols-4">
           {[
             ["Quando", "2–4 settembre 2027"],
@@ -179,41 +182,41 @@ export default async function Home() {
             ["Per chi", "10–14 anni e famiglie"],
           ].map(([k, v]) => (
             <div key={k}>
-              <p className="text-[13px] font-extrabold uppercase tracking-widest text-sole">{k}</p>
+              <p className="text-[13px] font-extrabold uppercase tracking-widest text-danger">{k}</p>
               <p className="poster mt-0.5 text-xl sm:text-2xl">{v}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ============ MANIFESTO (blocco mare pieno, cambio di scala) ============ */}
-      <section className="bg-[#08364A] text-white">
+      {/* ============ MANIFESTO chiaro: respiro crema ============ */}
+      <section className="bg-crema text-inchiostro">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
           <Reveal>
             <p className="poster text-4xl leading-[1.05] sm:text-6xl">
               La scuola si ribalta:
               <br />
-              <span className="text-sole">si impara con le mani,</span>
+              <span className="text-danger underline decoration-sole decoration-[6px] underline-offset-8">si impara con le mani,</span>
               <br />
               in gruppo, sul serio.
             </p>
           </Reveal>
           <Reveal>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/85">
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-inchiostro/80">
               Niente lezioni frontali: artigiani, insegnanti e volontari guidano laboratori
               veri tra scuola, parco e mare. Ogni ragazzo esce con qualcosa che ha fatto lui.
             </p>
           </Reveal>
           {lista.length > 0 && (
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t-2 border-white/20 pt-8">
+            <div className="mt-10 grid grid-cols-3 gap-4 border-t-2 border-inchiostro/15 pt-8">
               {[
                 { value: lista.length, label: "Laboratori ed eventi" },
                 { value: postiTotali, label: "Posti gratuiti" },
                 { value: 3, label: "Giorni di festival" },
               ].map((s) => (
                 <div key={s.label}>
-                  <p className="poster text-4xl text-sole sm:text-6xl">{s.value}</p>
-                  <p className="mt-1 text-[15px] font-bold text-white/80">{s.label}</p>
+                  <p className="poster text-4xl text-mare sm:text-6xl">{s.value}</p>
+                  <p className="mt-1 text-[15px] font-bold text-inchiostro/70">{s.label}</p>
                 </div>
               ))}
             </div>
@@ -232,10 +235,12 @@ export default async function Home() {
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-6">
           {AREE.map((a) => (
             <Reveal key={a.titolo} className={a.span}>
-              <article className={`tile tile-hover h-full p-5 sm:p-6 ${a.tile}`}>
-                <a.Icon className="h-9 w-9" aria-hidden />
+              <article className={`tile tile-hover h-full border-t-[6px] bg-surface-raised p-5 text-inchiostro sm:p-6 ${a.bordo}`}>
+                <span className={`inline-flex h-12 w-12 items-center justify-center rounded-[4px] ${a.chip}`}>
+                  <a.Icon className="h-7 w-7" aria-hidden />
+                </span>
                 <h3 className="poster mt-3 text-2xl sm:text-[28px]">{a.titolo}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed opacity-90">{a.testo}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-inchiostro/75">{a.testo}</p>
               </article>
             </Reveal>
           ))}
@@ -326,7 +331,7 @@ export default async function Home() {
             <Reveal key={e.key} className="h-full">
               <article
                 className={`tile flex h-full flex-col p-6 sm:p-8 ${
-                  e.notte ? "bg-[#08364A] text-white" : "bg-sole text-[#123240]"
+                  e.notte ? "bg-[#08364A] text-white" : "border-t-[6px] border-t-sole bg-sabbia text-[#123240]"
                 }`}
               >
                 {e.notte ? (
@@ -455,7 +460,7 @@ export default async function Home() {
               titolo: "Backstage segreto",
               testo: "Un enigma in 5 passaggi: risolvilo e sblocca il dietro le quinte del festival.",
               Icon: KeyRound,
-              tile: "bg-mare text-white",
+              tile: "border-t-[6px] border-t-mare bg-surface-raised text-inchiostro",
             },
           ].map((c) => (
             <Reveal key={c.href} className="h-full">
@@ -513,9 +518,9 @@ export default async function Home() {
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {organizzatori.map((o, i) => (
             <Reveal key={o.name} className="h-full">
-              <article className={`tile h-full p-5 ${o.tile} ${i === 1 ? "rotate-[1.5deg]" : ""}`}>
+              <article className={`tile h-full border-t-[6px] bg-surface-raised p-5 text-inchiostro ${o.tile} ${i === 1 ? "rotate-[1.5deg]" : ""}`}>
                 <h3 className="text-lg font-extrabold leading-snug">{o.name}</h3>
-                <p className="mt-1 text-[15px] opacity-90">{o.role}</p>
+                <p className="mt-1 text-[15px] text-inchiostro/70">{o.role}</p>
               </article>
             </Reveal>
           ))}

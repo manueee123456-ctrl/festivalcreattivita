@@ -27,11 +27,7 @@ export default function PromoStrip() {
     };
     check();
     window.addEventListener("creattivita:consenso", check);
-    const t = window.setInterval(check, 1500);
-    return () => {
-      window.removeEventListener("creattivita:consenso", check);
-      window.clearInterval(t);
-    };
+    return () => window.removeEventListener("creattivita:consenso", check);
   }, []);
 
   if (!visible) return null;

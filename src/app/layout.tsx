@@ -10,6 +10,7 @@ import PromoStrip from "@/components/PromoStrip";
 import SupportBanner from "@/components/SupportBanner";
 import MusicProvider from "@/components/MusicProvider";
 import PosterAnimations from "@/components/PosterAnimations";
+import AuthProvider from "@/components/AuthDialog";
 
 /**
  * Verifica Google Search Console: si attiva impostando
@@ -27,7 +28,7 @@ const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
  * arrotondati/infantili per ragazzi di 10-14 anni.
  */
 const fontDisplay = Anton({ subsets: ["latin"], weight: ["400"], variable: "--font-display", display: "swap" });
-const fontSans = Archivo({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-sans", display: "swap" });
+const fontSans = Archivo({ subsets: ["latin"], weight: ["400", "700", "800"], variable: "--font-sans", display: "swap" });
 
 /** Zoom mai disabilitato: niente user-scalable=no (accessibilità). */
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ToastProvider>
           <ThemeProvider>
             <MusicProvider>
+              <AuthProvider>
               <Navbar />
               <PromoStrip />
               <main className="min-h-[70vh] overflow-x-clip">{children}</main>
@@ -77,6 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <SupportBanner />
               <Footer />
               <CookieBanner />
+              </AuthProvider>
             </MusicProvider>
           </ThemeProvider>
         </ToastProvider>

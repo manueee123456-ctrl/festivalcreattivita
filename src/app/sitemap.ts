@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/valigia",
     "/backstage",
     "/privacy",
+    "/cookie",
     "/login",
     "/register",
   ].map((p) => ({

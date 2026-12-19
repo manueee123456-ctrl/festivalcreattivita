@@ -20,8 +20,6 @@
  */
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function PosterAnimations() {
   const pathname = usePathname();
@@ -33,11 +31,19 @@ export default function PosterAnimations() {
       document.documentElement.classList.contains("no-anim");
     if (ridotte) return; // stato finale immediato, niente da animare
 
-    gsap.registerPlugin(ScrollTrigger);
     const main = document.querySelector("main");
     if (!main) return;
-
-    const ctx = gsap.context(() => {
+    let ctx: { revert: () => void } | null = null;
+    let annullato = false;
+    // GSAP fuori dal bundle iniziale: caricato in idle dopo il primo
+    // rendering (LCP = titolo hero, non deve aspettare le animazioni).
+    const avvia = async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"), import("gsap/ScrollTrigger"),
+      ]);
+      if (annullato) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
       /* --- Apertura mosaico: tessere in sequenza, corallo per ultima --- */
       const tessere = gsap.utils.toArray<HTMLElement>("[data-mosaic-tile]");
       if (tessere.length > 0) {
@@ -129,9 +135,21 @@ export default function PosterAnimations() {
           );
         });
       });
-    }, main);
-
-    return () => ctx.revert();
+      }, main);
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const handle = w.requestIdleCallback
+      ? w.requestIdleCallback(() => void avvia(), { timeout: 1200 })
+      : window.setTimeout(() => void avvia(), 60);
+    return () => {
+      annullato = true;
+      if (w.cancelIdleCallback) w.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+      ctx?.revert();
+    };
   }, [pathname]);
 
   return null;
