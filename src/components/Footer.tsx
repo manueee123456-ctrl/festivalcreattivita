@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { FloatingShapes, LogoMark, WaveDivider } from "@/components/FestivalArt";
+import { LogoMark } from "@/components/FestivalArt";
 import Reveal from "@/components/Reveal";
 import { openCookieBanner } from "@/components/consent";
 
 export default function Footer() {
   return (
-    <footer className="relative mt-16 overflow-hidden bg-inchiostro text-white">
-      <WaveDivider fill="#123240" className="-mb-1 bg-crema" />
-      <FloatingShapes variant="soft" />
+    <footer className="relative mt-16 overflow-hidden bg-mare text-white">
+      {/* Striscia mosaico FDC sopra il footer mare pieno: niente onde
+          decorative, niente nome gigante, logo bianco su mare. */}
+      <div className="sea-bar h-2 w-full" aria-hidden="true" />
       <Reveal>
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-4">
         <div>
-          <p className="flex items-center gap-2 font-display text-2xl font-bold">
+          <p className="poster flex items-center gap-2 text-3xl">
             <LogoMark className="h-8 w-8" /> Creattività
           </p>
           <p className="mt-2 text-white/80 text-sm leading-relaxed">
@@ -61,7 +62,7 @@ export default function Footer() {
         </div>
       </div>
       </Reveal>
-      <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-white/60">
+      <div className="border-t-2 border-white/15 px-4 py-4 text-center text-[13px] font-bold text-white/75">
         Creattività — Miramare (Rimini) · Imparare facendo · Ingresso gratuito
       </div>
     </footer>

@@ -292,7 +292,7 @@ export default function AdminPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">Pannello Admin</h1>
+      <h1 className="poster text-5xl sm:text-6xl">Pannello Admin</h1>
       <p className="mt-1 text-inchiostro/70">Solo per gli amministratori del festival.</p>
       {msg && <p className="mt-4 rounded-2xl bg-green-100 px-4 py-3 font-bold text-green-800">{msg}</p>}
       {err && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 font-bold text-red-700">{err}</p>}
@@ -319,7 +319,7 @@ export default function AdminPage() {
               { label: "Riempimento", value: stats.tassoRiempimento, suffix: "%" },
             ].map((c) => (
               <div key={c.label} className="card text-center">
-                <p className="font-display text-4xl font-bold">
+                <p className="poster text-5xl sm:text-6xl">
                   <NumberPopIn value={c.value} suffix={c.suffix} />
                 </p>
                 <p className="text-sm text-inchiostro/70">{c.label}</p>
@@ -332,7 +332,7 @@ export default function AdminPage() {
             <div className="space-y-3">
               {stats.perWorkshop.map((w) => (
                 <div key={w.id}>
-                  <div className="flex justify-between text-sm"><span className="font-bold">{w.titolo}</span><span>{w.occupati}/{w.postiTotali} · {w.riempimento}%{w.inAttesa ? ` · ⏳ ${w.inAttesa} in attesa` : ""}</span></div>
+                  <div className="flex justify-between text-sm"><span className="font-bold">{w.titolo}</span><span>{w.occupati}/{w.postiTotali} · {w.riempimento}%{w.inAttesa ? ` · ${w.inAttesa} in attesa` : ""}</span></div>
                   <div className="h-3 rounded-full bg-inchiostro/10 overflow-hidden"><div className="h-full bg-sole" style={{ width: `${w.riempimento}%` }} /></div>
                 </div>
               ))}
@@ -456,7 +456,7 @@ export default function AdminPage() {
           </div>
           <label className="flex items-center gap-2 font-bold">
             <input type="checkbox" checked={site.prenotazioniInPausa} onChange={(e) => setSite({ ...site, prenotazioniInPausa: e.target.checked })} className="h-5 w-5 accent-[#0D7A86]" />
-            ⏸️ Prenotazioni in pausa (nessuna nuova prenotazione online)
+            Prenotazioni in pausa (nessuna nuova prenotazione online)
           </label>
           <label><span className="label">Categorie (una per riga)</span><textarea className="input" rows={6} value={site.categorie.join("\n")} onChange={(e) => setSite({ ...site, categorie: e.target.value.split("\n").map((x) => x.trim()).filter(Boolean) })} /></label>
           <label><span className="label">Luoghi (uno per riga)</span><textarea className="input" rows={3} value={site.luoghi.join("\n")} onChange={(e) => setSite({ ...site, luoghi: e.target.value.split("\n").map((x) => x.trim()).filter(Boolean) })} /></label>

@@ -12,7 +12,8 @@ export default function LoginPage() {
   // Letto da window.location (non useSearchParams) per evitare il Suspense boundary richiesto in build.
   const [next, setNext] = useState("/");
   useEffect(() => {
-    setNext(new URLSearchParams(window.location.search).get("next") ?? "/");
+    const n = new URLSearchParams(window.location.search).get("next");
+    if (n && n.startsWith("/") && !n.startsWith("//")) setNext(n);
   }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -60,6 +61,7 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
+      <div className="sea-bar mb-0 h-2 w-full rounded-t-[4px]" aria-hidden="true" />
       {/* 10. Error state shake: la card trema a ogni errore */}
       <div key={shakeKey} className={`card ${error ? "mi-shake" : ""}`}>
         {success ? (
@@ -69,7 +71,7 @@ export default function LoginPage() {
           </div>
         ) : (
           <>
-            <h1 className="font-display text-3xl font-bold">Accedi</h1>
+            <h1 className="poster text-4xl sm:text-5xl">Accedi</h1>
             <p className="mt-1 text-sm text-inchiostro/70">Bentornato/a a Creattività.</p>
             {error && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
             <form onSubmit={submit} className="mt-6 space-y-4">

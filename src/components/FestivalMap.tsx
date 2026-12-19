@@ -40,7 +40,7 @@ export const LUOGHI_MAPPA: Luogo[] = [
     lon: 12.614,
     icona: "P",
     colore: "#4A7C59",
-    nota: "Cuore dei laboratori pratici all'aperto. Dalla fermata Miramare: ~8 min a piedi.",
+    nota: "Cuore dei laboratori pratici all'aperto. Dalla fermata Miramare: ~7 min a piedi.",
   },
   {
     nome: "Parco del Mare (Lungomare)",
@@ -49,7 +49,7 @@ export const LUOGHI_MAPPA: Luogo[] = [
     lon: 12.62602,
     icona: "M",
     colore: "#14919B",
-    nota: "Eventi conclusivi e appuntamenti serali, fronte mare. Dalla fermata Miramare: ~14 min a piedi.",
+    nota: "Eventi conclusivi e appuntamenti serali, fronte mare. Dalla fermata Miramare: ~15 min a piedi.",
   },
   {
     nome: "Fermata Metromare — Miramare",
@@ -58,7 +58,7 @@ export const LUOGHI_MAPPA: Luogo[] = [
     lon: 12.6182,
     icona: "T",
     colore: "#FF6B4A",
-    nota: "Metromare (Rimini–Riccione): scendi a Miramare, poi ~7 min a piedi per Scuola Di Duccio e Parco Spina Verde, ~14 min per il Parco del Mare.",
+    nota: "Metromare (Rimini–Riccione): scendi a Miramare, poi ~7 min a piedi per Scuola Di Duccio e Parco Spina Verde, ~15 min per il Parco del Mare, ~17 min per Rimini Terme.",
   },
 ];
 
@@ -92,7 +92,7 @@ export default function FestivalMap() {
       for (const l of LUOGHI_MAPPA) {
         const icon = L.divIcon({
           className: "",
-          html: `<span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9999px;background:${l.colore};color:#fff;font-size:16px;font-weight:800;font-family:system-ui;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.3)">${l.icona}</span>`,
+          html: `<span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:4px;background:${l.colore};color:#fff;font-size:16px;font-weight:800;font-family:system-ui;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.3)">${l.icona}</span>`,
           iconSize: [38, 38],
           iconAnchor: [19, 19],
         });
@@ -112,8 +112,7 @@ export default function FestivalMap() {
   if (!consenso) {
     return (
       <div className="card text-center">
-        <p className="text-4xl" aria-hidden></p>
-        <h3 className="mt-2 font-display text-xl font-bold">Mappa interattiva delle location</h3>
+        <h3 className="poster text-3xl">Mappa interattiva delle location</h3>
         <p className="mx-auto mt-1 max-w-xl text-sm text-inchiostro/70">
           La mappa è fornita da OpenStreetMap (terze parti, non analitiche). Per caricarla serve
           il consenso alla categoria “Funzionalità” del banner cookie. Puoi anche consultare
@@ -135,7 +134,7 @@ export default function FestivalMap() {
     <div>
       <div
         ref={ref}
-        className="h-[420px] w-full overflow-hidden rounded-4xl border border-inchiostro/10"
+        className="tile h-[420px] w-full overflow-hidden border-2 border-inchiostro/15"
         role="application"
         aria-label="Mappa interattiva delle location del festival a Miramare"
       />
@@ -152,12 +151,12 @@ function LuoghiLista() {
     <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
       {LUOGHI_MAPPA.map((l) => (
         <article key={l.nome} className="card !p-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full font-display font-bold text-white" style={{ background: l.colore }} aria-hidden>{l.icona}</span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-[4px] poster text-xl text-white" style={{ background: l.colore }} aria-hidden>{l.icona}</span>
           <h3 className="mt-1 font-bold">{l.nome}</h3>
           <p className="text-sm font-bold text-mare">{l.indirizzo}</p>
           <p className="mt-1 text-sm text-inchiostro/70">{l.nota}</p>
           <a
-            className="mt-2 inline-block font-bold text-mare underline"
+            className="mt-1 inline-flex min-h-[44px] items-center font-extrabold text-mare underline underline-offset-2"
             href={directionsUrl(l)}
             target="_blank"
             rel="noopener"
@@ -166,13 +165,13 @@ function LuoghiLista() {
           </a>
         </article>
       ))}
-      <article className="card !p-4 !bg-mare !text-white sm:col-span-2">
+      <article className="tile bg-mare p-5 text-white sm:col-span-2">
         <h3 className="font-bold">Come arrivare con il Metromare</h3>
         <p className="mt-1 text-sm text-white/85">
           Il Metromare (Rimini–Riccione) collega la stazione di Rimini a Riccione lungo
           la costa: scendi alla fermata <strong>Miramare</strong> e prosegui a piedi
-          (~7 minuti per la Scuola Di Duccio e il Parco Spina Verde, ~14 minuti per il
-          Parco del Mare). In auto: uscita A14 Rimini Sud, poi SS16 verso Riccione.
+          (~7 minuti per la Scuola Di Duccio e il Parco Spina Verde, ~15 minuti per il
+          Parco del Mare, ~17 minuti per Rimini Terme). In auto: uscita A14 Rimini Sud, poi SS16 verso Riccione.
           In treno: stazione di Miramare (linea Bologna–Ancona).
         </p>
       </article>

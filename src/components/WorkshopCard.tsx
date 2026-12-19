@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { CalendarDays, MapPin, Phone } from "lucide-react";
+import { CalendarDays, MapPin } from "lucide-react";
 import type { Workshop } from "@/db";
 import { CategoryArt } from "@/components/FestivalArt";
 import HypeMeter from "@/components/HypeMeter";
+import PrenotaButton from "@/components/PrenotaButton";
 
 /** Striscia in alto della card: un solo colore per categoria (palette mare). */
 const CATEGORIA_BARRA: Record<string, string> = {
@@ -61,7 +61,7 @@ export default function WorkshopCard({ w }: { w: Workshop }) {
           </div>
           <CategoryArt categoria={w.categoria} className="h-10 w-10 shrink-0" />
         </div>
-        <h3 className="font-display text-lg font-bold leading-snug sm:text-xl">{w.titolo}</h3>
+        <h3 className="text-lg font-extrabold leading-snug sm:text-xl">{w.titolo}</h3>
         <p className="text-sm leading-relaxed text-inchiostro/80 line-clamp-3">{w.descrizione}</p>
         <p className="flex items-center gap-2 text-sm">
           <CalendarDays className="h-4 w-4 shrink-0 text-mare" aria-hidden /> {formatDataOra(w.dataOra)}
@@ -79,15 +79,7 @@ export default function WorkshopCard({ w }: { w: Workshop }) {
           {passato ? (
             <span className="btn-ghost w-full" aria-disabled="true">Laboratorio già svolto</span>
           ) : (
-            <Link href={`/workshops?prenota=${w.id}`} className="btn-primary w-full">
-              {soloTelefono ? (
-                <><Phone className="h-4 w-4" aria-hidden /> Solo telefono</>
-              ) : esaurito ? (
-                "Entra in lista d'attesa"
-              ) : (
-                "Prenota gratis"
-              )}
-            </Link>
+            <PrenotaButton workshop={w} className="btn-primary w-full" />
           )}
         </div>
       </div>

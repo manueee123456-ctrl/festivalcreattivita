@@ -62,17 +62,17 @@ export default function Navbar() {
     router.refresh();
   }
 
-  const link = "px-3 py-2.5 rounded-full font-bold hover:bg-surface-raised min-h-[44px] inline-flex items-center";
+  const link = "px-3 py-2.5 rounded-[4px] font-bold hover:bg-cielo/50 min-h-[44px] inline-flex items-center";
   const close = () => setOpen(false);
   const isStaff = me ? STAFF.includes(me.role) : false;
   const isController = me?.role === "admin" || me?.role === "controllore";
   return (
-    <header className="sticky top-0 z-50 bg-crema/95 backdrop-blur border-b border-inchiostro/10">
+    <header className="sticky top-0 z-50 bg-crema/95 backdrop-blur border-b-2 border-inchiostro/15">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
         <Link href="/" className="flex min-w-0 items-center gap-2" onClick={close}>
-          <img src={LOGO_FESTIVAL_DATA_URI} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full bg-white object-contain" />
+          <img src={LOGO_FESTIVAL_DATA_URI} alt="" width={40} height={40} className="h-11 w-11 shrink-0 rounded-[4px] bg-white object-contain" />
           <span className="min-w-0 leading-tight">
-            <span className="block truncate font-display text-xl font-bold sm:text-2xl">
+            <span className="poster block truncate text-[22px] sm:text-2xl">
               Festival <span className="text-danger">Creattività</span>
             </span>
             <span className="block truncate text-[11px] font-bold text-mare sm:text-xs">Miramare · Rimini · 2–4 settembre 2027</span>
@@ -88,7 +88,7 @@ export default function Navbar() {
             aria-pressed={musica.inRiproduzione}
             aria-label={musica.inRiproduzione ? "Spegni la musica del festival" : "Accendi la musica del festival"}
             title={musica.errore ? "Musica non disponibile al momento" : musica.inRiproduzione ? "Musica accesa: tocca per spegnere" : "Musica spenta: tocca per accendere"}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold transition-colors duration-150 ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] px-3 py-2 text-sm font-extrabold transition-colors duration-150 ${
               musica.inRiproduzione ? "bg-danger text-white" : "bg-surface-raised text-inchiostro hover:bg-sabbia/60"
             }`}
           >
@@ -126,7 +126,7 @@ export default function Navbar() {
                 <Link className={link} href="/radio" onClick={close}>
                   <Radio className="mr-1.5 h-4 w-4" aria-hidden /> Staff Radio
                   {radioNuovi && (
-                    <span className="ml-1 inline-block h-2.5 w-2.5 rounded-full bg-corallo" aria-label="Nuovi messaggi" title="Nuovi messaggi nella Staff Radio" />
+                    <span className="ml-1 inline-block h-2.5 w-2.5 rounded-[2px] bg-corallo" aria-label="Nuovi messaggi" title="Nuovi messaggi nella Staff Radio" />
                   )}
                 </Link>
               )}

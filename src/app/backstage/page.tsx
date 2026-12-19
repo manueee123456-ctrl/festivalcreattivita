@@ -58,7 +58,7 @@ export default function BackstagePage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">Backstage segreto</h1>
+      <h1 className="poster text-5xl sm:text-6xl">Backstage segreto</h1>
       <p className="mt-2 text-inchiostro/70">
         Dietro le quinte del festival c&apos;è un mondo da scoprire. Per entrare devi risolvere
         un enigma in 5 passaggi: ogni risposta corretta ti avvicina al segreto.
@@ -66,7 +66,7 @@ export default function BackstagePage() {
 
       {sbloccato ? (
         <div className="card mt-8 !bg-sole/20">
-          <h2 className="font-display text-2xl font-bold">{BACKSTAGE_SEGRETTO.titolo}</h2>
+          <h2 className="poster text-3xl">{BACKSTAGE_SEGRETTO.titolo}</h2>
           <p className="mt-2 leading-relaxed">{BACKSTAGE_SEGRETTO.testo}</p>
           <p className="mt-4 text-sm text-inchiostro/70">
             Hai sbloccato il backstage: non dovrai risolvere di nuovo l&apos;enigma.

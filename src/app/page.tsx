@@ -1,29 +1,85 @@
 import Link from "next/link";
 import { db, workshops, announcements, sponsors } from "@/db";
 import { asc, desc } from "drizzle-orm";
-import WorkshopCard from "@/components/WorkshopCard";
-import { CategoryArt, DoodleUnderline, FloatingShapes, HeroArt, WaveDivider } from "@/components/FestivalArt";
 import Reveal from "@/components/Reveal";
-import { AvatarGroup, NumberPopIn, OrganicShimmer, ShimmerText, TextReveal } from "@/components/interactions/MicroInteractions";
 import AudioPlayer from "@/components/AudioPlayer";
 import SponsorLogo from "@/components/SponsorLogo";
-import { Backpack, BookOpen, Clapperboard, KeyRound, School, TreePine, Waves } from "lucide-react";
+import PercorsoLuoghi from "@/components/PercorsoLuoghi";
+import PrenotaButton from "@/components/PrenotaButton";
+import { LOGO_FESTIVAL_DATA_URI } from "@/lib/logo-data";
+import {
+  ArrowRight,
+  Backpack,
+  BookOpen,
+  ChefHat,
+  Clapperboard,
+  Drama,
+  KeyRound,
+  MapPin,
+  Palette,
+  Sprout,
+  Trophy,
+  Users,
+} from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Home redesign 19/12 — "il manifesto del festival appeso sul lungomare":
+ * tipografia poster (Anton), mosaico FDC come sistema grafico (segmenti,
+ * tessere quasi rette, tessera corallo ruotata = scuola ribaltata),
+ * percorso scuola → parco → mare come spina dorsale.
+ * Ogni sezione ha una struttura diversa: hero poster → banda mare →
+ * manifesto scuro → tessere aree → indice-orario → due blocchi emotivi
+ * (Cinema notte / Flash Mob sole) → percorso → annunci indice → musica →
+ * diario/valigia/backstage → sponsor mosaico → organizzatori tessere.
+ * Animazioni: PosterAnimations (GSAP), contenuto visibile senza JS.
+ */
+
 const AREE = [
-  { titolo: "Arte e Artigianato", testo: "Mosaico, antichi mestieri, creazione da zero con artigiani locali.", tinta: "bg-corallo/10 border-corallo/30" },
-  { titolo: "Natura e Ambiente", testo: "Ecologia, esplorazione del territorio e attività nel verde.", tinta: "bg-foglia/10 border-foglia/30" },
-  { titolo: "Cucina", testo: "Laboratori pratici “mani in pasta”: si impasta, si assaggia, si impara.", tinta: "bg-sole/20 border-sole/50" },
-  { titolo: "Teatro e Narrazione", testo: "Espressione creativa, improvvisazione e lavoro di gruppo.", tinta: "bg-mare/10 border-mare/30" },
-  { titolo: "Sport e Movimento", testo: "Giochi all'aperto, orienteering e attività motorie in parco.", tinta: "bg-turchese/10 border-turchese/40" },
+  {
+    titolo: "Arte e Artigianato",
+    testo: "Mosaico, antichi mestieri, creazione da zero con artigiani locali: si esce con qualcosa fatto da te.",
+    Icon: Palette,
+    tile: "bg-danger text-white",
+    span: "sm:col-span-3",
+  },
+  {
+    titolo: "Natura e Ambiente",
+    testo: "Ecologia, esplorazione del territorio e attività nel verde del Parco Spina Verde.",
+    Icon: Sprout,
+    tile: "bg-foglia-700 text-white",
+    span: "sm:col-span-3",
+  },
+  {
+    titolo: "Cucina",
+    testo: "Laboratori “mani in pasta”: si impasta, si assaggia, si impara.",
+    Icon: ChefHat,
+    tile: "bg-sole text-[#123240]",
+    span: "sm:col-span-2",
+  },
+  {
+    titolo: "Teatro e Narrazione",
+    testo: "Espressione creativa, improvvisazione e lavoro di gruppo.",
+    Icon: Drama,
+    tile: "bg-mare text-white",
+    span: "sm:col-span-2",
+  },
+  {
+    titolo: "Sport e Movimento",
+    testo: "Giochi all'aperto, orienteering e attività motorie in parco.",
+    Icon: Trophy,
+    tile: "bg-turchese-700 text-white",
+    span: "sm:col-span-2",
+  },
 ];
 
-const LUOGHI = [
-  { nome: "Scuola Agostino Di Duccio", dove: "Viale Parigi", ruolo: "Base operativa e accoglienza", Icon: School },
-  { nome: "Parco Spina Verde", dove: "Miramare", ruolo: "Cuore dei laboratori pratici all'aperto", Icon: TreePine },
-  { nome: "Parco del Mare", dove: "Lungomare", ruolo: "Eventi conclusivi e appuntamenti serali", Icon: Waves },
-];
+function ora(iso: string): string {
+  return new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+}
+function giornoBreve(iso: string): string {
+  return new Date(iso).toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
+}
 
 export default async function Home() {
   let lista: (typeof workshops.$inferSelect)[] = [];
@@ -48,251 +104,423 @@ export default async function Home() {
   const anteprima = lista.filter((w) => w.categoria !== "Evento speciale").slice(0, 6);
   const postiTotali = lista.reduce((s, w) => s + w.postiTotali, 0);
   const organizzatori = [
-    { name: "Ci.Vi.Vo. Creattività", role: "Volontari civici", initials: "CV", color: "bg-danger text-white" },
-    { name: "Scuola Agostino Di Duccio", role: "Scuola secondaria di 1° grado", initials: "DD", color: "bg-mare text-white" },
-    { name: "Istituto Comprensivo", role: "Rete delle scuole del quartiere", initials: "IC", color: "bg-turchese-700 text-white" },
-    { name: "Comune di Rimini", role: "Comune", initials: "RM", color: "bg-foglia-700 text-white" },
-    { name: "Artigiani locali", role: "Artigiani e realtà locali", initials: "AL", color: "bg-sole text-[#123240]" },
+    { name: "Ci.Vi.Vo. Creattività", role: "Volontari civici", tile: "bg-danger text-white" },
+    { name: "Scuola Agostino Di Duccio", role: "Scuola secondaria di 1° grado", tile: "bg-mare text-white" },
+    { name: "Istituto Comprensivo", role: "Rete delle scuole del quartiere", tile: "bg-turchese-700 text-white" },
+    { name: "Comune di Rimini", role: "Comune", tile: "bg-foglia-700 text-white" },
+    { name: "Artigiani locali", role: "Artigiani e realtà locali", tile: "bg-sole text-[#123240]" },
   ];
 
   return (
     <div className="overflow-x-clip">
-      {/* HERO */}
-      <section className="hero-mare relative overflow-hidden px-4 pt-10 pb-14 text-center sm:pt-12 sm:pb-16">
-        <FloatingShapes variant="hero" />
-        <div className="relative mx-auto max-w-6xl">
-        <Reveal><HeroArt /></Reveal>
-        <Reveal delay={1}>
-          <p className="badge bg-surface-raised text-inchiostro text-xs shadow-md sm:text-sm">2–4 settembre 2027 · Miramare (Rimini) · Gratuito · 10–14 anni</p>
-        </Reveal>
-        <Reveal delay={2}>
-          <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] text-inchiostro sm:text-5xl md:text-7xl md:leading-[0.95]">
-            Imparare <span className="text-danger">facendo</span>.<br />
-            Creare <ShimmerText>insieme</ShimmerText>.
-          </h1>
-        </Reveal>
-        <div className="mt-3 flex justify-center"><DoodleUnderline className="h-3 w-40 sm:w-56" /></div>
-        <Reveal delay={3}>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-inchiostro/75 sm:text-lg">
-            Creattività è il festival gratuito che ribalta la scuola tradizionale: tre giorni
-            di laboratori pratici, creatività e aggregazione per ragazze e ragazzi dai 10 ai 14 anni
-            e per tutta la famiglia, in un festival diffuso a Miramare.
-          </p>
-        </Reveal>
-        <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <Link href="/workshops" className="btn-primary w-full text-base sm:w-auto sm:text-lg">Sfoglia i laboratori →</Link>
-          <Link href="/register" className="btn-secondary w-full text-base sm:w-auto sm:text-lg">Iscriviti gratis</Link>
-        </div>
-        <p className="mx-auto mt-4 max-w-2xl text-sm text-inchiostro/70">
-          Organizzato dai volontari civici Ci.Vi.Vo. “Creattività”, dalla Scuola Agostino Di Duccio,
-          dall'Istituto Comprensivo, dal Comune di Rimini e da artigiani e realtà locali.
-        </p>
+      {/* ============ HERO POSTER ============ */}
+      <section className="px-4 pb-10 pt-8 sm:pt-12">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <p className="inline-block rounded-[3px] bg-corallo px-3 py-1.5 text-[15px] font-extrabold uppercase tracking-wide text-[#123240]">
+              Festival gratuito · 10–14 anni e famiglie
+            </p>
+            <h1 className="poster mt-4 text-[56px] sm:text-7xl lg:text-[92px]">
+              Imparare
+              <br />
+              <span className="text-danger">facendo.</span>
+              <br />
+              Creare insieme.
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-inchiostro/80">
+              Creattività ribalta la scuola tradizionale: tre giorni di laboratori pratici,
+              creatività e aggregazione per ragazze e ragazzi dai 10 ai 14 anni e per tutta
+              la famiglia, in un festival diffuso a Miramare.
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="/workshops" className="btn-primary w-full text-base sm:w-auto">
+                Prenota gratis <ArrowRight className="h-5 w-5" aria-hidden />
+              </Link>
+              <Link href="/register" className="btn-ghost w-full text-base sm:w-auto">
+                Iscriviti gratis
+              </Link>
+            </div>
+            <p className="mt-5 max-w-xl text-[15px] font-bold text-inchiostro/70">
+              Organizzato dai volontari civici Ci.Vi.Vo. “Creattività”, dalla Scuola Agostino
+              Di Duccio, dall&apos;Istituto Comprensivo, dal Comune di Rimini e da artigiani e
+              realtà locali.
+            </p>
+          </div>
+
+          {/* Mosaico FDC: segmenti e tessere del logo come sistema grafico.
+              La tessera corallo ruotata è la scuola ribaltata: arriva per
+              ultima nell'animazione di apertura (PosterAnimations). */}
+          <div className="grid grid-cols-4 gap-2.5 [&>*]:min-h-[76px] sm:[&>*]:min-h-[104px]" aria-hidden="true">
+            <div data-mosaic-tile className="tile col-span-2 flex items-center justify-center bg-white p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={LOGO_FESTIVAL_DATA_URI} alt="" width={150} height={150} className="h-auto w-full max-w-[150px] object-contain" />
+            </div>
+            <div data-mosaic-tile className="tile bg-mare" />
+            <div data-mosaic-tile className="tile rounded-t-full bg-sole" />
+            <div data-mosaic-tile className="tile bg-turchese" />
+            <div data-coral-tile className="tile rotate-[8deg] bg-corallo" />
+            <div data-mosaic-tile className="tile col-span-2 bg-cielo" />
+            <div data-mosaic-tile className="tile bg-foglia" />
+            <div data-mosaic-tile className="tile col-span-2 flex items-center bg-mare px-4 py-3">
+              <span className="poster text-2xl text-white sm:text-3xl">2–4 set 2027</span>
+            </div>
+            <div data-mosaic-tile className="tile bg-sole" />
+          </div>
         </div>
       </section>
-      <WaveDivider className="bg-transparent -mt-1" />
 
-      {/* STATISTICHE reali da DB; nascoste se il DB è vuoto (niente "0 laboratori"). */}
-      {lista.length > 0 && (
-      <section className="mx-auto max-w-6xl px-4 pt-8">
-        <div className="grid grid-cols-3 gap-4 text-center">
+      {/* Banda mare: dati pratici subito, come un manifesto vero */}
+      <section className="bg-mare text-white" aria-label="Date, luogo e ingresso">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-4 py-5 md:grid-cols-4">
           {[
-            { value: lista.length, label: "Laboratori ed eventi" },
-            { value: postiTotali, label: "Posti gratuiti" },
-            { value: 3, label: "Giorni di festival" },
-          ].map((s) => (
-            <div key={s.label} className="card !p-4 sm:!p-6">
-              <p className="font-display text-3xl font-bold text-mare sm:text-5xl">
-                <NumberPopIn value={s.value} />
-              </p>
-              <p className="mt-1 text-xs font-bold text-inchiostro/70 sm:text-sm">{s.label}</p>
+            ["Quando", "2–4 settembre 2027"],
+            ["Dove", "Miramare, Rimini"],
+            ["Ingresso", "Gratuito"],
+            ["Per chi", "10–14 anni e famiglie"],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <p className="text-[13px] font-extrabold uppercase tracking-widest text-sole">{k}</p>
+              <p className="poster mt-0.5 text-xl sm:text-2xl">{v}</p>
             </div>
           ))}
         </div>
       </section>
-      )}
 
-      {/* AREE */}
-      <section className="mx-auto max-w-6xl px-4 py-8">
-        <TextReveal text="Le aree dei laboratori" className="font-display text-2xl font-bold sm:text-3xl" />
-        <p className="text-inchiostro/70 mt-1">Cinque aree, un solo modo di imparare: con le mani, in gruppo, sul serio.</p>
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {AREE.map((a, i) => (
-            <Reveal key={a.titolo} delay={(i % 3) as 0 | 1 | 2 | 3} className="h-full">
-              <div className={`card card-colorata !p-5 border-2 ${a.tinta} h-full`}>
-                <span className="animate-bob inline-block"><CategoryArt categoria={a.titolo} className="h-11 w-11" /></span>
-                <h3 className="mt-2 font-bold">{a.titolo}</h3>
-                <p className="mt-1 text-sm text-inchiostro/70">{a.testo}</p>
-              </div>
+      {/* ============ MANIFESTO (blocco mare pieno, cambio di scala) ============ */}
+      <section className="bg-[#08364A] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+          <Reveal>
+            <p className="poster text-4xl leading-[1.05] sm:text-6xl">
+              La scuola si ribalta:
+              <br />
+              <span className="text-sole">si impara con le mani,</span>
+              <br />
+              in gruppo, sul serio.
+            </p>
+          </Reveal>
+          <Reveal>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/85">
+              Niente lezioni frontali: artigiani, insegnanti e volontari guidano laboratori
+              veri tra scuola, parco e mare. Ogni ragazzo esce con qualcosa che ha fatto lui.
+            </p>
+          </Reveal>
+          {lista.length > 0 && (
+            <div className="mt-10 grid grid-cols-3 gap-4 border-t-2 border-white/20 pt-8">
+              {[
+                { value: lista.length, label: "Laboratori ed eventi" },
+                { value: postiTotali, label: "Posti gratuiti" },
+                { value: 3, label: "Giorni di festival" },
+              ].map((s) => (
+                <div key={s.label}>
+                  <p className="poster text-4xl text-sole sm:text-6xl">{s.value}</p>
+                  <p className="mt-1 text-[15px] font-bold text-white/80">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ============ AREE: tessere mosaico a colori pieni ============ */}
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <Reveal>
+          <h2 className="poster text-5xl sm:text-6xl">Cosa si fa</h2>
+          <p className="mt-2 max-w-2xl text-lg text-inchiostro/75">
+            Cinque aree, un solo modo di imparare: con le mani, in gruppo, sul serio.
+          </p>
+        </Reveal>
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-6">
+          {AREE.map((a) => (
+            <Reveal key={a.titolo} className={a.span}>
+              <article className={`tile tile-hover h-full p-5 sm:p-6 ${a.tile}`}>
+                <a.Icon className="h-9 w-9" aria-hidden />
+                <h3 className="poster mt-3 text-2xl sm:text-[28px]">{a.titolo}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed opacity-90">{a.testo}</p>
+              </article>
             </Reveal>
           ))}
         </div>
       </section>
 
-      {/* ANTEPRIMA LABORATORI */}
-      <section className="mx-auto max-w-6xl px-4 py-8">
-        <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4">
-          <TextReveal text="In programma" className="font-display text-2xl font-bold sm:text-3xl" />
-          <Link href="/workshops" className="font-bold text-mare underline">Vedi tutti →</Link>
-        </div>
-        {anteprima.length === 0 ? (
-          <p className="card mt-6">I laboratori saranno pubblicati a breve. Intanto <Link href="/register" className="underline font-bold">iscriviti gratis</Link> per ricevere gli aggiornamenti.</p>
-        ) : (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {anteprima.map((w, i) => (
-              <Reveal key={w.id} delay={(i % 3) as 0 | 1 | 2 | 3} className="h-full">
-                <WorkshopCard w={w} />
-              </Reveal>
-            ))}
+      {/* ============ PROGRAMMA: indice-orario editoriale ============ */}
+      <section className="bg-surface-raised">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <Reveal>
+              <h2 className="poster text-4xl sm:text-5xl">In programma</h2>
+            </Reveal>
+            <Link href="/workshops" className="inline-flex min-h-[44px] items-center gap-1 font-extrabold text-mare underline underline-offset-4">
+              Tutti i laboratori <ArrowRight className="h-5 w-5" aria-hidden />
+            </Link>
           </div>
-        )}
-      </section>
-
-      {/* EVENTI SPECIALI */}
-      <section id="eventi" className="relative mx-auto max-w-6xl overflow-hidden px-4 py-8">
-        <FloatingShapes variant="soft" />
-        <Reveal><h2 className="relative font-display text-2xl font-bold sm:text-3xl">Eventi speciali</h2></Reveal>
-        <div className="relative mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {speciali.length === 0 ? (
-            <>
-              <Reveal className="h-full">
-                <div className="card card-colorata bg-mare !text-white h-full">
-                  <Clapperboard className="h-9 w-9" aria-hidden />
-                  <h3 className="mt-2 font-display text-xl font-bold sm:text-2xl">Cinema sotto le stelle</h3>
-                  <p className="mt-1 text-white/80">Proiezione serale all'aperto del film «Solo cose belle» al Parco del Mare. Porta una coperta.</p>
-                </div>
-              </Reveal>
-              <Reveal delay={1} className="h-full">
-                <div className="card card-colorata bg-foglia !text-white h-full">
-                  <Waves className="h-9 w-9" aria-hidden />
-                  <h3 className="mt-2 font-display text-xl font-bold sm:text-2xl">Flash Mob per la pace</h3>
-                  <p className="mt-1 text-white/85">Camminata collettiva aperta a tutto il quartiere, dal Parco Spina Verde fino al Parco del Mare.</p>
-                </div>
-              </Reveal>
-            </>
+          {anteprima.length === 0 ? (
+            <p className="card mt-8">
+              I laboratori saranno pubblicati a breve. Intanto{" "}
+              <Link href="/register" className="font-extrabold underline">iscriviti gratis</Link>{" "}
+              per ricevere gli aggiornamenti.
+            </p>
           ) : (
-            speciali.map((w, i) => (
-              <Reveal key={w.id} delay={(i % 2) as 0 | 1} className="h-full">
-                <WorkshopCard w={w} />
-              </Reveal>
-            ))
+            <div className="mt-6">
+              {anteprima.map((w) => (
+                <article key={w.id} className="index-row grid grid-cols-[64px_1fr] items-center gap-x-4 gap-y-2 px-2 py-4 sm:grid-cols-[110px_1fr_auto] sm:px-3">
+                  <div>
+                    <p className="poster text-2xl text-mare sm:text-3xl">{ora(w.dataOra)}</p>
+                    <p className="text-[13px] font-extrabold uppercase tracking-wide text-inchiostro/60">{giornoBreve(w.dataOra)}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-extrabold leading-snug">{w.titolo}</h3>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-inchiostro/70">
+                      <span className="font-bold">{w.categoria}</span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-4 w-4" aria-hidden /> {w.luogo}
+                      </span>
+                      <span className="font-bold">
+                        {w.postiDisponibili > 0 ? `${w.postiDisponibili} posti liberi` : "Esaurito"}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <PrenotaButton workshop={w} />
+                  </div>
+                </article>
+              ))}
+            </div>
           )}
         </div>
       </section>
 
-      {/* BACHECA ANNUNCI */}
-      {annunci.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 py-8">
-          <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4">
-            <TextReveal text="Bacheca annunci" className="font-display text-2xl font-bold sm:text-3xl" />
-            <Link href="/annunci" className="font-bold text-mare underline">Tutti gli annunci →</Link>
+      {/* ============ EVENTI SPECIALI: notte vs sole ============ */}
+      <section id="eventi" className="mx-auto max-w-6xl px-4 py-14">
+        <Reveal>
+          <h2 className="poster text-5xl sm:text-7xl">I momenti speciali</h2>
+        </Reveal>
+        <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2">
+          {(speciali.length > 0
+            ? speciali.slice(0, 2).map((w) => ({
+                key: String(w.id),
+                titolo: w.titolo,
+                testo: w.descrizione,
+                meta: `${giornoBreve(w.dataOra)} · ${ora(w.dataOra)} · ${w.luogo}`,
+                workshop: w,
+                notte: /cinema|stelle|notte/i.test(w.titolo),
+              }))
+            : [
+                {
+                  key: "cinema",
+                  titolo: "Cinema sotto le stelle",
+                  testo: "Proiezione serale all'aperto del film «Solo cose belle» al Parco del Mare. Porta una coperta.",
+                  meta: "Parco del Mare · sera",
+                  workshop: null,
+                  notte: true,
+                },
+                {
+                  key: "flash",
+                  titolo: "Flash Mob per la pace",
+                  testo: "Camminata collettiva aperta a tutto il quartiere, dal Parco Spina Verde fino al Parco del Mare.",
+                  meta: "Parco Spina Verde → Parco del Mare",
+                  workshop: null,
+                  notte: false,
+                },
+              ]
+          ).map((e) => (
+            <Reveal key={e.key} className="h-full">
+              <article
+                className={`tile flex h-full flex-col p-6 sm:p-8 ${
+                  e.notte ? "bg-[#08364A] text-white" : "bg-sole text-[#123240]"
+                }`}
+              >
+                {e.notte ? (
+                  <Clapperboard className="h-10 w-10 text-sole" aria-hidden />
+                ) : (
+                  <Users className="h-10 w-10" aria-hidden />
+                )}
+                <h3 className="poster mt-4 text-4xl sm:text-5xl">{e.titolo}</h3>
+                <p className={`mt-3 text-[17px] leading-relaxed ${e.notte ? "text-white/85" : "text-[#123240]/85"}`}>
+                  {e.testo}
+                </p>
+                <p className="mt-4 text-[15px] font-extrabold uppercase tracking-wide">{e.meta}</p>
+                <div className="mt-auto pt-6">
+                  {e.workshop ? (
+                    <PrenotaButton
+                      workshop={e.workshop}
+                      label="Prenota gratis"
+                      className={e.notte ? "btn-primary" : "btn-secondary"}
+                    />
+                  ) : (
+                    <Link href="/workshops" className={e.notte ? "btn-primary" : "btn-secondary"}>
+                      Vedi i laboratori
+                    </Link>
+                  )}
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ============ LUOGHI: percorso scuola → parco → mare ============ */}
+      <section id="luoghi" className="bg-cielo/60">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <Reveal>
+            <h2 className="poster text-5xl sm:text-6xl">Scuola, parco, mare</h2>
+            <p className="mt-2 max-w-2xl text-lg text-inchiostro/75">
+              Un festival diffuso a Miramare: si arriva con il Metromare e poi si cammina.
+              Tempi a piedi approssimativi dalla fermata.
+            </p>
+          </Reveal>
+          <div className="mt-10">
+            <PercorsoLuoghi />
           </div>
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <Link href="/mappa" className="btn-secondary">
+              Mappa e indicazioni
+            </Link>
+            <p className="text-[15px] font-bold text-inchiostro/70">
+              Partecipazione gratuita, posti limitati: prenota i laboratori che ti piacciono.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ ANNUNCI: indice ============ */}
+      {annunci.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-14">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <Reveal>
+              <h2 className="poster text-4xl sm:text-5xl">Bacheca annunci</h2>
+            </Reveal>
+            <Link href="/annunci" className="inline-flex min-h-[44px] items-center gap-1 font-extrabold text-mare underline underline-offset-4">
+              Tutti gli annunci <ArrowRight className="h-5 w-5" aria-hidden />
+            </Link>
+          </div>
+          <div className="mt-6">
             {annunci.map((a) => (
-              <Reveal key={a.id} className="h-full">
-                <article className="card card-colorata h-full">
-                  <span className={`badge ${a.badge === "avviso" ? "bg-sole text-inchiostro" : a.badge === "ok" ? "bg-foglia text-white" : "bg-mare text-white"}`}>
-                    {a.badge === "avviso" ? "Avviso" : a.badge === "ok" ? "Buona notizia" : "Info"}
-                  </span>
-                  <h3 className="mt-2 font-bold text-lg">{a.titolo}</h3>
-                  <p className="mt-1 text-sm text-inchiostro/70 line-clamp-3">{a.testo}</p>
-                </article>
-              </Reveal>
+              <article key={a.id} className="index-row px-2 py-4 sm:px-3">
+                <span
+                  className={`badge ${
+                    a.badge === "avviso"
+                      ? "bg-sole text-[#123240]"
+                      : a.badge === "ok"
+                        ? "bg-foglia-700 text-white"
+                        : "bg-mare text-white"
+                  }`}
+                >
+                  {a.badge === "avviso" ? "Avviso" : a.badge === "ok" ? "Buona notizia" : "Info"}
+                </span>
+                <h3 className="mt-2 text-lg font-extrabold">{a.titolo}</h3>
+                <p className="mt-1 line-clamp-2 text-[15px] text-inchiostro/70">{a.testo}</p>
+              </article>
             ))}
           </div>
         </section>
       )}
 
-      {/* LUOGHI */}
-      <section id="luoghi" className="mx-auto max-w-6xl px-4 py-8">
-        <Reveal><h2 className="font-display text-2xl font-bold sm:text-3xl">Un festival diffuso a Miramare</h2></Reveal>
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {LUOGHI.map((l, i) => (
-            <Reveal key={l.nome} delay={(i % 3) as 0 | 1 | 2 | 3} className="h-full">
-              <div className="card h-full">
-                <l.Icon className="h-9 w-9 text-mare" aria-hidden />
-                <h3 className="mt-2 font-bold text-lg">{l.nome}</h3>
-                <p className="text-sm text-mare font-bold">{l.dove}</p>
-                <p className="mt-1 text-sm text-inchiostro/70">{l.ruolo}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+      {/* ============ MUSICA ============ */}
+      <section className="mx-auto max-w-6xl px-4 py-10">
         <Reveal>
-          <OrganicShimmer className="card card-colorata mt-6 bg-mare text-center !text-white">
-            <p className="font-display text-xl font-bold sm:text-2xl">Pronto/a a sporcarti le mani?</p>
-            <p className="text-white/80 mt-1">La partecipazione è gratuita. Prenota i laboratori che ti piacciono: i posti sono limitati.</p>
-            <Link href="/workshops" className="btn-primary mt-4 w-full sm:w-auto">Prenota gratis →</Link>
-          </OrganicShimmer>
+          <h2 className="poster text-3xl sm:text-4xl">La musica del festival</h2>
+          <p className="mt-1 text-inchiostro/70">
+            Da ascoltare prima e durante i tre giorni. Il pulsante Musica in alto la
+            accende e la spegne su tutte le pagine, senza mai partire da sola.
+          </p>
         </Reveal>
-        <div className="mt-4 text-center">
-          <Link href="/mappa" className="font-bold text-mare underline">Vedi la mappa interattiva con indicazioni e Metromare →</Link>
-        </div>
-      </section>
-
-      {/* MUSICA DEL FESTIVAL */}
-      <section className="mx-auto max-w-6xl px-4 py-8">
-        <TextReveal text="La musica del festival" className="font-display text-2xl font-bold sm:text-3xl" />
-        <p className="mt-1 text-inchiostro/70">Le tracce del festival, da ascoltare prima e durante i tre giorni.</p>
         <div className="mt-6">
           <AudioPlayer />
         </div>
       </section>
 
-      {/* DIARIO, VALIGIA, BACKSTAGE */}
-      <section className="mx-auto max-w-6xl px-4 py-8">
-        <TextReveal text="Vivi il festival fino in fondo" className="font-display text-2xl font-bold sm:text-3xl" />
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Reveal className="h-full">
-            <Link href="/diario" className="card card-colorata block h-full">
-              <BookOpen className="h-9 w-9 text-mare" aria-hidden />
-              <h3 className="mt-2 font-bold text-lg">Diario del festival</h3>
-              <p className="mt-1 text-sm text-inchiostro/70">Segna le attività fatte, scrivi le tue note e portati a casa il ricordo: puoi anche esportarlo.</p>
-            </Link>
-          </Reveal>
-          <Reveal delay={1} className="h-full">
-            <Link href="/valigia" className="card card-colorata block h-full">
-              <Backpack className="h-9 w-9 text-mare" aria-hidden />
-              <h3 className="mt-2 font-bold text-lg">Valigia del partecipante</h3>
-              <p className="mt-1 text-sm text-inchiostro/70">La checklist di cosa portare, diversa per ogni tema di laboratorio.</p>
-            </Link>
-          </Reveal>
-          <Reveal delay={2} className="h-full">
-            <Link href="/backstage" className="card card-colorata block h-full">
-              <KeyRound className="h-9 w-9 text-mare" aria-hidden />
-              <h3 className="mt-2 font-bold text-lg">Backstage segreto</h3>
-              <p className="mt-1 text-sm text-inchiostro/70">Un enigma in 5 passaggi: risolvilo e sblocca il dietro le quinte del festival.</p>
-            </Link>
-          </Reveal>
+      {/* ============ DIARIO / VALIGIA / BACKSTAGE ============ */}
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <Reveal>
+          <h2 className="poster text-4xl sm:text-5xl">Vivi il festival fino in fondo</h2>
+        </Reveal>
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            {
+              href: "/diario",
+              titolo: "Diario del festival",
+              testo: "Segna le attività fatte, scrivi le tue note e portati a casa il ricordo: puoi anche esportarlo.",
+              Icon: BookOpen,
+              tile: "bg-cielo text-inchiostro",
+            },
+            {
+              href: "/valigia",
+              titolo: "Valigia del partecipante",
+              testo: "La checklist di cosa portare, diversa per ogni tema di laboratorio.",
+              Icon: Backpack,
+              tile: "bg-sabbia text-inchiostro",
+            },
+            {
+              href: "/backstage",
+              titolo: "Backstage segreto",
+              testo: "Un enigma in 5 passaggi: risolvilo e sblocca il dietro le quinte del festival.",
+              Icon: KeyRound,
+              tile: "bg-mare text-white",
+            },
+          ].map((c) => (
+            <Reveal key={c.href} className="h-full">
+              <Link href={c.href} className={`tile tile-hover block h-full p-6 ${c.tile}`}>
+                <c.Icon className="h-9 w-9" aria-hidden />
+                <h3 className="poster mt-3 text-2xl">{c.titolo}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed opacity-90">{c.testo}</p>
+              </Link>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* SPONSOR */}
+      {/* ============ SPONSOR: mosaico loghi veri, nomi visibili ============ */}
       {sponsorLista.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 py-8">
-          <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4">
-            <TextReveal text="Chi sostiene il festival" className="font-display text-2xl font-bold sm:text-3xl" />
-            <Link href="/sponsor" className="font-bold text-mare underline">Sponsor e patrocini →</Link>
-          </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {sponsorLista.map((s) => (
-              <Link key={s.id} href="/sponsor" className="block min-w-0 rounded-2xl shadow-sm transition hover:shadow-md">
-                <SponsorLogo nome={s.nome} logoUrl={s.logoUrl} heightClass="h-20" />
-                <span className="sr-only">{s.nome} ({s.tipo})</span>
+        <section className="bg-surface-raised">
+          <div className="mx-auto max-w-6xl px-4 py-14">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <Reveal>
+                <h2 className="poster text-4xl sm:text-5xl">Chi sostiene il festival</h2>
+              </Reveal>
+              <Link href="/sponsor" className="inline-flex min-h-[44px] items-center gap-1 font-extrabold text-mare underline underline-offset-4">
+                Sponsor e patrocini <ArrowRight className="h-5 w-5" aria-hidden />
               </Link>
-            ))}
+            </div>
+            <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {sponsorLista.map((s, i) => (
+                <Link
+                  key={s.id}
+                  href="/sponsor"
+                  className={`tile tile-hover block bg-white p-3 ${i % 5 === 0 ? "col-span-2 lg:col-span-2" : ""}`}
+                >
+                  <SponsorLogo nome={s.nome} logoUrl={s.logoUrl} heightClass={i % 5 === 0 ? "h-24" : "h-20"} />
+                  <span className="mt-2 block text-[15px] font-extrabold leading-tight text-[#123240]">
+                    {s.nome}
+                  </span>
+                  <span className="text-[13px] font-bold uppercase tracking-wide text-[#123240]/60">
+                    {s.tipo === "patrocinio" ? "Patrocinio" : "Sponsor"}
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
-      {/* CHI ORGANIZZA — 8. Avatar group hover */}
-      <section className="mx-auto max-w-6xl px-4 py-8">
-        <TextReveal text="Chi organizza il festival" className="font-display text-2xl font-bold sm:text-3xl" />
-        <p className="mt-1 text-inchiostro/70">Le realtà che costruiscono Creattività, una per una.</p>
-        <div className="card mt-6">
-          <AvatarGroup people={organizzatori} />
+      {/* ============ ORGANIZZATORI: tessere colore ============ */}
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <Reveal>
+          <h2 className="poster text-4xl sm:text-5xl">Chi organizza il festival</h2>
+          <p className="mt-2 text-lg text-inchiostro/75">
+            Le realtà che costruiscono Creattività, una tessera alla volta.
+          </p>
+        </Reveal>
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {organizzatori.map((o, i) => (
+            <Reveal key={o.name} className="h-full">
+              <article className={`tile h-full p-5 ${o.tile} ${i === 1 ? "rotate-[1.5deg]" : ""}`}>
+                <h3 className="text-lg font-extrabold leading-snug">{o.name}</h3>
+                <p className="mt-1 text-[15px] opacity-90">{o.role}</p>
+              </article>
+            </Reveal>
+          ))}
         </div>
       </section>
-
     </div>
   );
 }

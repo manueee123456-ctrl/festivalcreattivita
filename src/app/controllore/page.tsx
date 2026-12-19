@@ -165,7 +165,7 @@ export default function ControllorePage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">Controllo accessi</h1>
+      <h1 className="poster text-5xl sm:text-6xl">Controllo accessi</h1>
       <p className="mt-2 text-inchiostro/70">
         Scansiona il QR del biglietto con la fotocamera oppure inserisci il codice a mano.
         L&apos;esito è immediato: accesso consentito o negato.
@@ -183,7 +183,7 @@ export default function ControllorePage() {
 
           {esito && (
             <div className={`mt-4 rounded-2xl border-2 px-4 py-4 ${esitoColor}`} role="status">
-              <p className="font-display text-2xl font-bold">
+              <p className="poster text-3xl">
                 {esito.tipo === "consentito" ? "Accesso consentito" : esito.tipo === "gia_registrato" ? "Già registrato" : "Accesso negato"}
               </p>
               <p className="mt-1 font-bold">{esito.message}</p>
@@ -317,7 +317,7 @@ export default function ControllorePage() {
                 <div className="h-full bg-sole" style={{ width: `${w.riempimento}%` }} />
               </div>
               <p className="mt-2 text-sm">
-                Ingressi registrati: <strong>{w.ingressi}</strong> · ⏳ In lista d&apos;attesa: <strong>{w.inAttesa}</strong> · Posti liberi: <strong>{w.postiDisponibili}</strong>
+                Ingressi registrati: <strong>{w.ingressi}</strong> · In lista d&apos;attesa: <strong>{w.inAttesa}</strong> · Posti liberi: <strong>{w.postiDisponibili}</strong>
               </p>
             </article>
           ))}

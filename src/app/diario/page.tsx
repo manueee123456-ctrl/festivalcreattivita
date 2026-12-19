@@ -126,7 +126,7 @@ export default function DiarioPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">Diario del festival</h1>
+      <h1 className="poster text-5xl sm:text-6xl">Diario del festival</h1>
       <p className="mt-2 text-inchiostro/70">
         Segna le attività che hai fatto e le tue note: il diario resta sul tuo dispositivo
         (non viene inviato a nessuno) e puoi esportarlo quando vuoi.
@@ -167,8 +167,8 @@ export default function DiarioPage() {
       </form>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        <button className="btn-ghost" onClick={esportaTxt} disabled={voci.length === 0}>⬇️ Esporta in .txt</button>
-        <button className="btn-ghost" onClick={esportaJson} disabled={voci.length === 0}>⬇️ Esporta in .json</button>
+        <button className="btn-ghost" onClick={esportaTxt} disabled={voci.length === 0}>Esporta in .txt</button>
+        <button className="btn-ghost" onClick={esportaJson} disabled={voci.length === 0}>Esporta in .json</button>
         <Link href="/backstage" className="btn-ghost">Vai al Backstage segreto →</Link>
       </div>
 

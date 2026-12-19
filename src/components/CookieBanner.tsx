@@ -52,14 +52,14 @@ export default function CookieBanner() {
     >
       <div className="card mx-auto flex max-h-[calc(100dvh-1.5rem)] max-w-3xl flex-col !p-4 shadow-2xl sm:!p-5">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-lg font-bold">Cookie e privacy</h2>
+          <h2 className="poster text-2xl">Cookie e privacy</h2>
           {/* La X = rifiuto: si continua senza traccianti non tecnici. */}
           <button
             type="button"
             onClick={() => scegli({ funzionalita: false })}
             aria-label="Chiudi e rifiuta i cookie non tecnici"
             title="Chiudi: rifiuta i cookie non tecnici"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl font-bold hover:bg-inchiostro/10"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] text-xl font-bold hover:bg-inchiostro/10"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
@@ -76,7 +76,7 @@ export default function CookieBanner() {
         </p>
 
         {personalizza && (
-          <fieldset className="mt-4 space-y-3 rounded-2xl border-2 border-inchiostro/10 p-4">
+          <fieldset className="mt-4 space-y-3 rounded-[4px] border-2 border-inchiostro/15 p-4">
             <legend className="px-2 text-sm font-bold">Scegli per finalità</legend>
             <label className="flex items-start gap-3 text-sm">
               <input type="checkbox" checked disabled className="mt-1 h-5 w-5 accent-[#0D7A86]" />

@@ -33,7 +33,7 @@ export default async function AnnunciPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <Reveal>
-        <h1 className="font-display text-4xl font-bold">Bacheca annunci</h1>
+        <h1 className="poster text-5xl sm:text-6xl">Bacheca annunci</h1>
         <p className="mt-2 text-inchiostro/70">
           Avvisi, informazioni e buone notizie dal festival: controlla qui prima di partire.
         </p>
@@ -51,11 +51,11 @@ export default async function AnnunciPage() {
                     {new Date(a.createdAt).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                   </span>
                 </div>
-                <h2 className="mt-2 font-display text-xl font-bold">{a.titolo}</h2>
+                <h2 className="mt-2 text-xl font-extrabold">{a.titolo}</h2>
                 <p className="mt-1 whitespace-pre-wrap text-inchiostro/80">{a.testo}</p>
                 {a.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={a.imageUrl} alt={a.titolo} className="mt-3 max-h-72 w-full rounded-3xl object-cover" />
+                  <img src={a.imageUrl} alt={a.titolo} className="mt-3 max-h-72 w-full rounded-[4px] object-cover" />
                 )}
               </article>
             </Reveal>

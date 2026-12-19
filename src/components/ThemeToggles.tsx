@@ -35,7 +35,7 @@ export default function ThemeToggles() {
     <span className="flex items-center gap-1">
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center rounded-full font-bold hover:bg-surface-raised"
+        className="flex h-11 w-11 items-center justify-center rounded-[4px] font-bold hover:bg-cielo/50"
         onClick={() => applyDarkMode(!scuro)}
         aria-label={scuro ? "Passa alla modalità chiara" : "Passa alla modalità scura"}
         title={scuro ? "Modalità chiara" : "Modalità scura"}
@@ -44,7 +44,7 @@ export default function ThemeToggles() {
       </button>
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center rounded-full font-bold hover:bg-surface-raised"
+        className="flex h-11 w-11 items-center justify-center rounded-[4px] font-bold hover:bg-cielo/50"
         onClick={() => applyNoAnim(!noAnim)}
         aria-pressed={noAnim}
         aria-label={noAnim ? "Riattiva le animazioni" : "Disattiva le animazioni"}

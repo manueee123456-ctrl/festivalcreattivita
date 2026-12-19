@@ -18,14 +18,14 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">Informativa privacy e cookie</h1>
+      <h1 className="poster text-5xl sm:text-6xl">Informativa privacy e cookie</h1>
       <p className="mt-2 text-sm font-bold text-mare">
         Sintesi informativa, non consulenza legale. Per dubbi o richieste sui tuoi dati
         scrivi a <a className="underline" href="mailto:info@creattivita-miramare.it">info@creattivita-miramare.it</a>.
       </p>
 
       <section className="card mt-8 space-y-4 leading-relaxed">
-        <h2 className="font-display text-2xl font-bold">1. Chi tratta i tuoi dati</h2>
+        <h2 className="poster text-3xl">1. Chi tratta i tuoi dati</h2>
         <p>
           Il titolare del trattamento è il gruppo di volontari civici Ci.Vi.Vo. “Creattività”
           (Miramare, Rimini), organizzatore del festival Creattività — Festival della Didattica
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           .
         </p>
 
-        <h2 className="font-display text-2xl font-bold">2. Quali dati raccogliamo e perché</h2>
+        <h2 className="poster text-3xl">2. Quali dati raccogliamo e perché</h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <strong>Account:</strong> nome, cognome, email e password (memorizzata solo in forma
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
           o da chi ne ha la responsabilità, che prenota per loro.
         </p>
 
-        <h2 className="font-display text-2xl font-bold">3. Per quanto li conserviamo</h2>
+        <h2 className="poster text-3xl">3. Per quanto li conserviamo</h2>
         <p>
           I dati di account e prenotazioni sono conservati per la durata del festival e per il
           tempo necessario a gestire eventuali richieste successive, poi cancellati o anonimizzati.
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
           .
         </p>
 
-        <h2 className="font-display text-2xl font-bold">4. Con chi li condividiamo</h2>
+        <h2 className="poster text-3xl">4. Con chi li condividiamo</h2>
         <p>
           I dati non vengono venduti né ceduti a terzi per finalità di marketing. Sono
           trattati dai fornitori tecnici necessari al funzionamento del sito (hosting, database
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
           Non usiamo strumenti di analytics né di profilazione pubblicitaria.
         </p>
 
-        <h2 className="font-display text-2xl font-bold">5. I tuoi diritti</h2>
+        <h2 className="poster text-3xl">5. I tuoi diritti</h2>
         <p>
           Hai diritto di accedere ai tuoi dati, rettificarli, cancellarli, limitarne il
           trattamento, opporti al trattamento e riceverne copia (portabilità), e di revocare
@@ -94,7 +94,7 @@ export default function PrivacyPage() {
           protezione dei dati personali (www.garanteprivacy.it).
         </p>
 
-        <h2 className="font-display text-2xl font-bold">6. Cookie: cosa usiamo</h2>
+        <h2 className="poster text-3xl">6. Cookie: cosa usiamo</h2>
         <p>
           Questo sito usa <strong>solo cookie tecnici</strong> e, se lo consenti, funzionalità
           di terze parti <strong>non analitiche</strong>. Non installiamo cookie di profilazione
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
           </tbody>
         </table>
 
-        <h2 className="font-display text-2xl font-bold">7. Come funziona il banner cookie</h2>
+        <h2 className="poster text-3xl">7. Come funziona il banner cookie</h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>Il banner appare al primo accesso: puoi <strong>accettare</strong>, <strong>rifiutare</strong> o <strong>personalizzare</strong> per finalità.</li>
           <li>Chiudere il banner con la <strong>X</strong> equivale a un <strong>rifiuto</strong>: si continua senza funzionalità non tecniche.</li>
@@ -139,7 +139,7 @@ export default function PrivacyPage() {
           e usa “Gestisci cookie” nel footer.
         </p>
 
-        <h2 className="font-display text-2xl font-bold">8. Sicurezza</h2>
+        <h2 className="poster text-3xl">8. Sicurezza</h2>
         <p>
           Le password sono memorizzate solo come hash, le sessioni usano cookie HTTP-only e i
           codici di verifica (OTP) sono validi 10 minuti e salvati solo in forma di hash.

@@ -27,7 +27,7 @@ function Track({ track }: { track: AudioTrack }) {
         di {track.autore} — {track.descrizione}
       </p>
       {mancante ? (
-        <p className="mt-3 rounded-2xl bg-sole/20 px-3 py-2 text-sm font-bold text-inchiostro/70" role="status">
+        <p className="mt-3 rounded-[4px] bg-sole/30 px-3 py-2 text-sm font-bold text-[#123240]" role="status">
           File audio non disponibile al momento.
         </p>
       ) : (
@@ -37,7 +37,7 @@ function Track({ track }: { track: AudioTrack }) {
             onClick={attiva ? pause : () => playTrack(track.n)}
             aria-label={attiva ? `Metti in pausa ${track.titolo}` : `Ascolta ${track.titolo}`}
             aria-pressed={attiva}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger text-xl text-white transition-transform duration-150 hover:scale-105"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] bg-danger text-xl text-white shadow-[3px_3px_0_rgba(18,50,64,0.35)] transition-transform duration-150 hover:scale-105"
           >
             {attiva ? <Pause className="h-5 w-5" aria-hidden /> : <Play className="h-5 w-5" aria-hidden />}
           </button>
@@ -68,7 +68,7 @@ export default function AudioPlayer() {
           <Track key={t.n} track={t} />
         ))}
       </div>
-      <details className="mt-4 rounded-2xl bg-sabbia/40 px-4 py-3 text-sm">
+      <details className="mt-4 rounded-[4px] border-2 border-inchiostro/10 bg-surface-raised px-4 py-3 text-sm">
         <summary className="cursor-pointer font-bold">Crediti musicali</summary>
         <ul className="mt-2 space-y-1 text-inchiostro/80">
           {AUDIO_TRACKS.map((t) => (

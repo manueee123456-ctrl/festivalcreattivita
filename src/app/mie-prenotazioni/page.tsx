@@ -89,7 +89,7 @@ export default function MiePrenotazioniPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">Le mie prenotazioni</h1>
+      <h1 className="poster text-5xl sm:text-6xl">Le mie prenotazioni</h1>
       <p className="mt-2 text-inchiostro/70">Qui trovi i laboratori che hai prenotato e il QR personale di ogni partecipante, da mostrare all&apos;ingresso. Se non puoi venire, disdici: liberi il posto per qualcun altro.</p>
       {msg && (
         <p className="mt-6 flex items-center gap-3 rounded-2xl bg-green-100 px-4 py-3 font-bold text-green-800">
@@ -111,7 +111,7 @@ export default function MiePrenotazioniPage() {
             {list.map((b) => (
               <article key={b.id} className="card flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div className="flex-1">
-                  <h2 className="font-display text-xl font-bold">{b.workshop.titolo}</h2>
+                  <h2 className="text-xl font-extrabold">{b.workshop.titolo}</h2>
                   <p className="text-sm text-inchiostro/70">{b.workshop.categoria} · {formatDataOra(b.workshop.dataOra)}</p>
                   <p className="text-sm text-inchiostro/70">{b.workshop.luogo}</p>
                   {b.participantFirstName && (
@@ -147,7 +147,7 @@ export default function MiePrenotazioniPage() {
 
           {attesa.length > 0 && (
             <section className="mt-10">
-              <h2 className="font-display text-2xl font-bold">⏳ Lista d&apos;attesa</h2>
+              <h2 className="poster text-3xl">Lista d&apos;attesa</h2>
               <p className="mt-1 text-sm text-inchiostro/70">
                 Sei in lista d&apos;attesa per questi laboratori: ti avviseremo via email appena si libera un posto.
               </p>

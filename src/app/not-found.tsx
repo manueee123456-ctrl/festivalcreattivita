@@ -5,8 +5,11 @@ import { Compass } from "lucide-react";
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-      <Compass className="mx-auto h-16 w-16 text-mare" aria-hidden />
-      <h1 className="mt-4 font-display text-4xl font-bold">Pagina non trovata</h1>
+      <span className="tile mx-auto flex h-20 w-20 rotate-[8deg] items-center justify-center bg-corallo" aria-hidden="true">
+        <Compass className="h-10 w-10 text-[#123240]" />
+      </span>
+      <p className="poster mt-6 text-7xl text-danger">404</p>
+      <h1 className="poster mt-4 text-5xl sm:text-6xl">Pagina non trovata</h1>
       <p className="mt-2 text-inchiostro/70">
         Questa pagina non esiste (o è stata spostata). Forse stavi cercando un laboratorio,
         la mappa o il diario del festival?

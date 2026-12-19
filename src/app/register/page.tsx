@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatedCheckbox, SuccessCheck } from "@/components/interactions/MicroInteractions";
@@ -23,6 +23,13 @@ export default function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
+  // Ritorno al laboratorio scelto dopo iscrizione (popup Prenota):
+  // solo percorsi interni, niente open redirect.
+  const [next, setNext] = useState("/workshops");
+  useEffect(() => {
+    const n = new URLSearchParams(window.location.search).get("next");
+    if (n && n.startsWith("/") && !n.startsWith("//")) setNext(n);
+  }, []);
 
   function set(k: keyof typeof form, v: string) {
     setForm((f) => ({ ...f, [k]: v }));
@@ -78,7 +85,7 @@ export default function RegisterPage() {
     setSuccess(true);
     toast.ok("Account creato! Benvenuto/a a Creattività.");
     setTimeout(() => {
-      router.push("/workshops");
+      router.push(next);
       router.refresh();
     }, 1100);
   }
@@ -104,6 +111,7 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
+      <div className="sea-bar mb-0 h-2 w-full rounded-t-[4px]" aria-hidden="true" />
       {/* 10. Error state shake: la card trema a ogni errore */}
       <div key={shakeKey} className={`card ${error ? "mi-shake" : ""}`}>
         {success ? (
@@ -113,7 +121,7 @@ export default function RegisterPage() {
           </div>
         ) : step === 1 ? (
           <>
-            <h1 className="font-display text-3xl font-bold">Iscriviti gratis</h1>
+            <h1 className="poster text-4xl sm:text-5xl">Iscriviti gratis</h1>
             <p className="mt-1 text-sm text-inchiostro/70">Un account per prenotare i laboratori del festival. Ti mandiamo un codice di verifica via email e un&apos;email di benvenuto.</p>
             {error && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
             <form onSubmit={submitStep1} className="mt-6 space-y-4">
@@ -151,7 +159,7 @@ export default function RegisterPage() {
           </>
         ) : (
           <>
-            <h1 className="font-display text-3xl font-bold">Verifica la tua email</h1>
+            <h1 className="poster text-4xl sm:text-5xl">Verifica la tua email</h1>
             <p className="mt-1 text-sm text-inchiostro/70">
               Abbiamo inviato un codice di 6 cifre a <strong>{form.email}</strong>. È valido per 10 minuti.
             </p>

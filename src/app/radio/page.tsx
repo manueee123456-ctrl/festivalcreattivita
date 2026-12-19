@@ -88,7 +88,7 @@ export default function RadioPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold">Staff Radio</h1>
+      <h1 className="poster text-5xl sm:text-6xl">Staff Radio</h1>
       <p className="mt-2 text-inchiostro/70">
         Chat interna dello staff (admin, helper e controllori): coordinamento, cambi di
         programma e avvisi rapidi durante il festival. I partecipanti non la vedono.

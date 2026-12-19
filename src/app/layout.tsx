@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka, Nunito } from "next/font/google";
+import { Anton, Archivo } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -9,6 +9,7 @@ import CookieBanner from "@/components/CookieBanner";
 import PromoStrip from "@/components/PromoStrip";
 import SupportBanner from "@/components/SupportBanner";
 import MusicProvider from "@/components/MusicProvider";
+import PosterAnimations from "@/components/PosterAnimations";
 
 /**
  * Verifica Google Search Console: si attiva impostando
@@ -18,8 +19,15 @@ import MusicProvider from "@/components/MusicProvider";
  */
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
-const fontDisplay = Fredoka({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
-const fontSans = Nunito({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-sans", display: "swap" });
+/**
+ * Tipografia poster del redesign 19/12 ("manifesto sul lungomare"):
+ * Anton condensato per titoli/date/numeri grandi, Archivo grottesco
+ * leggibile per testo e dati pratici. Caricati con next/font (self-hosted
+ * da Next, niente CDN runtime). Sostituiscono Fredoka/Nunito, troppo
+ * arrotondati/infantili per ragazzi di 10-14 anni.
+ */
+const fontDisplay = Anton({ subsets: ["latin"], weight: ["400"], variable: "--font-display", display: "swap" });
+const fontSans = Archivo({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-sans", display: "swap" });
 
 /** Zoom mai disabilitato: niente user-scalable=no (accessibilità). */
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
@@ -65,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Navbar />
               <PromoStrip />
               <main className="min-h-[70vh] overflow-x-clip">{children}</main>
+              <PosterAnimations />
               <SupportBanner />
               <Footer />
               <CookieBanner />

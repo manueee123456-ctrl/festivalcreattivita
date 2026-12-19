@@ -61,7 +61,7 @@ export default function HypeMeter({ workshopId }: { workshopId: number }) {
       disabled={busy}
       onClick={() => vote(level)}
       aria-pressed={mine === level}
-      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-bold transition-colors duration-150 ${
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border-2 px-3 py-1.5 text-sm font-bold transition-colors duration-150 ${
         mine === level
           ? "border-danger bg-danger text-white"
           : "border-inchiostro/20 bg-surface-raised hover:border-corallo/70"

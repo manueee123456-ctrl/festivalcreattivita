@@ -29,8 +29,9 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
+      <div className="sea-bar mb-0 h-2 w-full rounded-t-[4px]" aria-hidden="true" />
       <div className="card">
-        <h1 className="font-display text-3xl font-bold">Password dimenticata?</h1>
+        <h1 className="poster text-4xl sm:text-5xl">Password dimenticata?</h1>
         {done ? (
           <>
             <p className="mt-3 rounded-2xl bg-green-100 px-4 py-3 text-sm font-bold text-green-800">

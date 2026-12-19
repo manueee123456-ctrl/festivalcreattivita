@@ -46,7 +46,7 @@ export default function PromoStrip() {
   }
 
   return (
-    <div className="border-b border-inchiostro/10 bg-turchese-700 text-white">
+    <div className="border-b-2 border-inchiostro/20 bg-sole text-[#123240]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm font-bold">
         <span className="inline-flex items-center gap-2">
           <KeyRound className="h-4 w-4" aria-hidden /> Backstage segreto e Diario del festival ti aspettano:
@@ -59,7 +59,7 @@ export default function PromoStrip() {
           type="button"
           onClick={nascondi}
           aria-label="Non mostrare più questa promo"
-          className="ml-auto flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/15"
+          className="ml-auto flex h-11 w-11 items-center justify-center rounded-[4px] hover:bg-[#123240]/10"
         >
           <X className="h-5 w-5" aria-hidden />
         </button>

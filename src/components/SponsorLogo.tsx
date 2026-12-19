@@ -26,14 +26,14 @@ export default function SponsorLogo({
 
   if (!src || failed) {
     return (
-      <div className={`flex ${heightClass} items-center justify-center rounded-xl bg-white px-3 text-center`}>
-        <span className="font-display text-lg font-bold leading-tight text-[#123240]">{nome}</span>
+      <div className={`flex ${heightClass} items-center justify-center rounded-[4px] bg-white px-3 text-center`}>
+        <span className="text-lg font-extrabold leading-tight text-[#123240]">{nome}</span>
       </div>
     );
   }
 
   return (
-    <div className={`flex ${heightClass} items-center justify-center overflow-hidden rounded-xl bg-white p-3`}>
+    <div className={`flex ${heightClass} items-center justify-center overflow-hidden rounded-[4px] bg-white p-3`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}

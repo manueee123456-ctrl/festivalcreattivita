@@ -95,10 +95,7 @@ html.dark .text-foglia { color: #8cba9a; }
 html.dark .text-corallo { color: #ff9b85; }
 html.dark .text-danger { color: #ff9b85; }
 html.dark .text-sole { color: #ffda85; }
-html.dark body {
-  background-image: radial-gradient(rgba(20, 145, 155, 0.16) 1.5px, transparent 1.5px),
-    radial-gradient(rgba(255, 197, 61, 0.14) 1.5px, transparent 1.5px);
-}
+/* Dark: fondo pieno, niente pois decorativi (redesign poster 19/12). */
 html.dark .card {
   background-color: rgb(24 46 56);
   border-color: rgba(255, 255, 255, 0.09);
@@ -114,7 +111,7 @@ html.dark .btn-ghost {
   border-color: rgba(255, 255, 255, 0.16);
 }
 html.dark .hero-mare {
-  background: linear-gradient(115deg, #0f2833 0%, #14384a 55%, #155e6b 100%);
+  background: #0d1e26;
 }
 html.dark .mi-skeleton {
   background: linear-gradient(90deg, #1d3a47 25%, #274b5c 50%, #1d3a47 75%);
@@ -146,21 +143,54 @@ body {
 
 body {
   @apply bg-crema text-inchiostro font-sans antialiased;
-  /* Sfondo sabbia con pois mare/sole molto tenui: due colori,  */
-  background-image: radial-gradient(#14919b1f 1.5px, transparent 1.5px),
-    radial-gradient(#ffc53d2e 1.5px, transparent 1.5px);
-  background-size: 72px 72px, 96px 96px;
-  background-position: 0 0, 24px 36px;
+  /* Redesign poster 19/12: crema una sola, fondo pieno senza pois.
+     Le sezioni si distinguono per struttura e blocchi di colore pieno,
+     non per sfumature beige. Testo base 17px leggibile per famiglie. */
+  font-size: 17px;
+  line-height: 1.55;
 }
 
 /* ---------- Hero e barra mare (max 3 colori) ---------- */
 @layer components {
   .hero-mare {
-    /* Sabbia chiara -> turchese chiaro: cielo di mare, testo scuro leggibile. */
-    background: linear-gradient(115deg, #fff8e7 0%, #f2e7d5 45%, #cfeeea 100%);
+    /* Hero crema piena: tipografia poster inchiostro, colore pieno nella
+       banda mare e nelle tessere mosaico (niente gradiente pastello). */
+    background: rgb(var(--c-crema));
   }
   .sea-bar {
-    background: linear-gradient(90deg, #0b4f6c, #14919b 55%, #ffc53d);
+    /* Striscia mosaico FDC: segmenti pieni mare/turchese/sole/corallo,
+       tessere quasi rette come nel logo, niente gradiente. */
+    background: repeating-linear-gradient(
+      90deg,
+      #0b4f6c 0 56px,
+      #14919b 56px 96px,
+      #ffc53d 96px 128px,
+      #ff6b4a 128px 144px,
+      #bfe6e8 144px 184px
+    );
+  }
+  /* Titolo poster: Anton maiuscolo compatto, solo date/titoli/numeri. */
+  .poster {
+    font-family: var(--font-display), system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.98;
+    font-weight: 400;
+  }
+  /* Tessera mosaico: angoli quasi retti, ombra offset da stampa poster. */
+  .tile {
+    border-radius: 4px;
+    box-shadow: 5px 5px 0 rgba(18, 50, 64, 0.18);
+  }
+  /* Riga indice-orario (laboratori): filetto forte, hover solo pointer fine. */
+  .index-row {
+    border-top: 2px solid rgb(var(--c-inchiostro) / 0.14);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .index-row:hover { background-color: rgb(var(--c-cielo) / 0.35); }
+    .tile-hover { transition: transform var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out); }
+    .tile-hover:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 rgba(18, 50, 64, 0.22); }
   }
   .card-colorata {
     @apply card;
@@ -168,8 +198,8 @@ body {
   }
   @media (hover: hover) and (pointer: fine) {
     .card-colorata:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 18px 34px -12px rgba(18, 50, 64, 0.28);
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 rgba(18, 50, 64, 0.2);
     }
     .btn:hover { transform: translateY(-2px); }
   }
@@ -177,57 +207,53 @@ body {
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[4px] px-6 py-3 text-[15px] font-extrabold uppercase tracking-wide focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
     transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
   .btn-primary {
     /* Hover: corallo-700 (token danger) con testo bianco = 5,56:1 AA.
        Il corallo base con testo bianco era 2,82:1 (audit PALETTE.md). */
-    @apply btn bg-sole text-inchiostro hover:bg-danger hover:text-white;
-    box-shadow: 0 6px 0 #b4432a;
+    @apply btn bg-sole text-[#123240] hover:bg-danger hover:text-white;
+    box-shadow: 4px 4px 0 #b4432a;
   }
   .btn-primary:hover {
-    box-shadow: 0 6px 0 #0b4f6c;
+    box-shadow: 6px 6px 0 #0b4f6c;
   }
   .btn-primary:active {
-    transform: translateY(3px);
-    box-shadow: 0 2px 0 #0b4f6c;
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #0b4f6c;
   }
   .btn-secondary {
     @apply btn bg-mare text-white hover:bg-turchese-700;
-    box-shadow: 0 6px 0 #14919b;
+    box-shadow: 4px 4px 0 #ff6b4a;
+  }
+  .btn-secondary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #ff6b4a;
   }
   .btn-ghost {
     @apply btn bg-surface-raised text-inchiostro border-2 border-inchiostro/15 hover:border-inchiostro/40;
   }
   .card {
-    @apply bg-surface-raised rounded-4xl shadow-lg shadow-inchiostro/5 border border-inchiostro/10 p-6;
+    /* Tessera, non pillola: angoli quasi retti, bordo netto, niente
+       ombra morbida da template. */
+    @apply bg-surface-raised rounded-[6px] border-2 border-inchiostro/10 p-6;
   }
   .input {
-    @apply w-full min-h-[44px] rounded-2xl border-2 border-inchiostro/15 bg-surface-raised px-4 py-3 text-inchiostro outline-none focus:border-turchese-700 focus:ring-2 focus:ring-turchese/40;
+    @apply w-full min-h-[48px] rounded-[4px] border-2 border-inchiostro/20 bg-surface-raised px-4 py-3 text-inchiostro outline-none focus:border-turchese-700 focus:ring-2 focus:ring-turchese/40;
   }
   .label {
     @apply block text-sm font-bold mb-1.5;
   }
   .badge {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
+    @apply inline-flex items-center rounded-[3px] px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide;
   }
 }
 
-/* ---------- Reveal on scroll ----------
-   Senza JS il contenuto è visibile: lo stato nascosto vale solo con
-   la classe `js` messa dallo script inline in layout. */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
-  /* Niente will-change qui: con 27+ reveal in pagina teneva in vita
-     troppi layer del compositore (pesante su mobile, vedi PALETTE.md). */
-}
-.js .reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+/* ---------- Reveal on scroll (GSAP, redesign poster) ----------
+   Mai opacity:0 di base nel CSS: contenuto visibile senza JS.
+   Lo stato iniziale lo imposta PosterAnimations solo dopo il mount,
+   solo sotto la piega; reduced-motion = stato finale diretto. */
 .reveal-delay-1 { transition-delay: 50ms; }
 .reveal-delay-2 { transition-delay: 100ms; }
 .reveal-delay-3 { transition-delay: 150ms; }
@@ -400,7 +426,7 @@ body {
   .mi-card-stack.mi-stack-open .mi-stack-card:nth-child(3) { transform: translate(38%, 4%) rotate(9deg); }
   /* 13. Text reveal: parole che salgono una dopo l'altra */
   .mi-word { display: inline-block; }
-  .js .mi-word { opacity: 0; transform: translateY(0.5em); transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out); }
+  /* Parole sempre leggibili: niente testo a opacity 0 in attesa di scroll. */
   .mi-word.is-visible { opacity: 1; transform: translateY(0); }
   /* 19. Learn more: la riga si allunga e la freccia scivola */
   .mi-learn-more .mi-learn-arrow { transition: transform var(--dur-fast) var(--ease-out); }

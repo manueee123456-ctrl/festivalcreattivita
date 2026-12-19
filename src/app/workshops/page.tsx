@@ -3,30 +3,40 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Workshop } from "@/db";
-import WorkshopCard from "@/components/WorkshopCard";
 import BookingForm from "@/components/BookingForm";
-import { FloatingShapes } from "@/components/FestivalArt";
+import { GuidaLoginPopup } from "@/components/PrenotaButton";
 import Reveal from "@/components/Reveal";
+import HypeMeter from "@/components/HypeMeter";
+import { CATEGORIA_COLORI } from "@/components/WorkshopCard";
 import {
   ClearableInput,
-  DropdownMorph,
-  GooeyPlus,
-  SkeletonGrid,
   SuccessCheck,
 } from "@/components/interactions/MicroInteractions";
+import { MapPin, PauseCircle, Phone, X } from "lucide-react";
 import { useToast } from "@/components/interactions/Toast";
 
 // Costanti duplicate qui (e non importate da "@/db"): questa è una Client
 // Component e "@/db" crea il client Turso, che non deve finire nel bundle browser.
 const CATEGORIE = ["Arte e Artigianato", "Natura e Ambiente", "Cucina", "Teatro e Narrazione", "Sport e Movimento", "Evento speciale"];
-const LUOGHI = ["Scuola Agostino Di Duccio (Viale Parigi)", "Parco Spina Verde", "Parco del Mare (Lungomare)"];
 
+/* Filtri giorno a tessere (preview approvata): numero poster + giorno.
+   Unico select rimasto: l'area (categoria). Il luogo si legge nella riga. */
 const GIORNI = [
-  { value: "", label: "Tutti i giorni" },
-  { value: "2027-09-02", label: "Gio 2 settembre" },
-  { value: "2027-09-03", label: "Ven 3 settembre" },
-  { value: "2027-09-04", label: "Sab 4 settembre" },
+  { value: "", numero: "2–4", label: "Tutti i giorni" },
+  { value: "2027-09-02", numero: "2", label: "Giovedì set" },
+  { value: "2027-09-03", numero: "3", label: "Venerdì set" },
+  { value: "2027-09-04", numero: "4", label: "Sabato set" },
 ];
+
+function ora(iso: string): string {
+  return new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+}
+function capitolo(iso: string): { chiave: string; numero: string; titolo: string } {
+  const d = new Date(iso);
+  const chiave = iso.slice(0, 10);
+  const titolo = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+  return { chiave, numero: String(d.getDate()), titolo: titolo.charAt(0).toUpperCase() + titolo.slice(1) };
+}
 
 export default function WorkshopsPage() {
   const toast = useToast();
@@ -38,7 +48,6 @@ export default function WorkshopsPage() {
   const [list, setList] = useState<Workshop[]>([]);
   const [giorno, setGiorno] = useState("");
   const [categoria, setCategoria] = useState("");
-  const [luogo, setLuogo] = useState("");
   const [ricerca, setRicerca] = useState("");
   const [loading, setLoading] = useState(true);
   const [bookedTitle, setBookedTitle] = useState<string | null>(null);
@@ -59,13 +68,19 @@ export default function WorkshopsPage() {
   }, []);
   // Nome/cognome dell'account, per precompilare il form (modificabili).
   const [me, setMe] = useState<{ nome: string; cognome: string } | null>(null);
+  const [meLoaded, setMeLoaded] = useState(false);
+  // Popup guida login (laboratorio scelto non perso) e auto-apertura
+  // del popup Prenota al ritorno da login/registrazione (?prenota=<id>).
+  const [guidaWorkshop, setGuidaWorkshop] = useState<Workshop | null>(null);
+  const [autoAperto, setAutoAperto] = useState(false);
   useEffect(() => {
     fetch("/api/auth/me")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.user) setMe({ nome: d.user.nome, cognome: d.user.cognome });
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setMeLoaded(true));
   }, []);
 
   const load = useCallback(async () => {
@@ -73,12 +88,11 @@ export default function WorkshopsPage() {
     const q = new URLSearchParams();
     if (giorno) q.set("giorno", giorno);
     if (categoria) q.set("categoria", categoria);
-    if (luogo) q.set("luogo", luogo);
     const res = await fetch(`/api/workshops?${q.toString()}`);
     const data = await res.json().catch(() => ({}));
     setList(Array.isArray(data.workshops) ? data.workshops : []);
     setLoading(false);
-  }, [giorno, categoria, luogo]);
+  }, [giorno, categoria]);
 
   useEffect(() => {
     load();
@@ -102,8 +116,8 @@ export default function WorkshopsPage() {
       return;
     }
     if (!me) {
-      toast.err("Per prenotare devi accedere. Ti portiamo al login…");
-      setTimeout(() => (window.location.href = "/login?next=/workshops"), 1200);
+      // Popup guida: accedi/iscriviti senza perdere il laboratorio scelto.
+      setGuidaWorkshop(w);
       return;
     }
     if (w.postiDisponibili <= 0) {
@@ -122,103 +136,103 @@ export default function WorkshopsPage() {
     await load();
   }
 
-  const inEvidenza = prenotaId ? list.find((w) => w.id === Number(prenotaId)) : null;
+
+  /* Indice-orario compatto per capitoli-giorno (gio 2 / ven 3 / sab 4). */
+  const capitoli = useMemo(() => {
+    const ordinati = [...filtrati].sort((a, b) => a.dataOra.localeCompare(b.dataOra));
+    const gruppi: { chiave: string; numero: string; titolo: string; righe: Workshop[] }[] = [];
+    for (const w of ordinati) {
+      const c = capitolo(w.dataOra);
+      const g = gruppi.find((x) => x.chiave === c.chiave);
+      if (g) g.righe.push(w);
+      else gruppi.push({ ...c, righe: [w] });
+    }
+    return gruppi;
+  }, [filtrati]);
+
+  useEffect(() => {
+    if (autoAperto || !prenotaId || !meLoaded || loading || list.length === 0) return;
+    const w = list.find((x) => x.id === Number(prenotaId));
+    if (!w) return;
+    setAutoAperto(true);
+    if (w.phoneOnly || prenotazioniInPausa) return;
+    if (!me) setGuidaWorkshop(w);
+    else {
+      setBookingMode(w.postiDisponibili <= 0 ? "attesa" : "prenota");
+      setBookingWorkshop(w);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAperto, prenotaId, meLoaded, loading, list]);
 
   return (
     <div className="overflow-x-clip">
-    <div className="hero-mare relative overflow-hidden px-4 py-8 sm:py-10">
-      <FloatingShapes variant="soft" />
-      <div className="relative mx-auto max-w-6xl">
+    <div className="px-4 pb-2 pt-8 sm:pt-12">
+      <div className="mx-auto max-w-6xl">
         <Reveal>
-          <h1 className="font-display text-3xl font-bold sm:text-4xl">Laboratori ed eventi</h1>
-          <p className="mt-2 text-inchiostro/70">Tutti gratuiti. Filtra per giorno, categoria o luogo e prenota il tuo posto.</p>
+          <p className="inline-block rounded-[3px] bg-corallo px-3 py-1.5 text-[15px] font-extrabold uppercase tracking-wide text-[#123240]">
+            2–4 settembre 2027 · Miramare · Gratuito
+          </p>
+          <h1 className="poster mt-4 text-6xl sm:text-7xl">Laboratori ed eventi</h1>
+          <p className="mt-3 max-w-2xl text-lg text-inchiostro/75">
+            Tutti gratuiti, per ragazze e ragazzi dai 10 ai 14 anni e famiglie.
+            Scegli il giorno, filtra per area e prenota il tuo posto.
+          </p>
         </Reveal>
-        {/* 5. Gooey plus reveal: azioni rapide che spuntano dal + */}
-        <div className="mt-4">
-          <GooeyPlus
-            label="Azioni rapide"
-            actions={[
-              { label: "Tutti i laboratori", onClick: () => { setGiorno(""); setCategoria(""); setLuogo(""); setRicerca(""); } },
-              { label: "Solo oggi: Gio 2", onClick: () => setGiorno("2027-09-02") },
-              { label: "Eventi speciali", onClick: () => setCategoria("Evento speciale") },
-            ]}
-          />
-        </div>
       </div>
     </div>
-    <div className="mx-auto max-w-6xl px-4 py-10 pt-6">
+    <div className="mx-auto max-w-6xl px-4 pb-14 pt-6">
 
-      {/* 7. Success check dopo una prenotazione andata a buon fine */}
       {bookedTitle && (
-        <div className="mt-6 flex items-center gap-4 rounded-3xl bg-foglia/15 border-2 border-foglia/40 px-4 py-3">
+        <div className="tile mt-2 flex items-center gap-4 bg-foglia-700 px-4 py-3 text-white">
           <SuccessCheck size={44} />
-          <p className="font-bold text-foglia">
+          <p className="font-bold">
             Prenotazione confermata per “{bookedTitle}”!{" "}
-            <Link href="/mie-prenotazioni" className="underline">Vedi le mie prenotazioni →</Link>
+            <Link href="/mie-prenotazioni" className="underline underline-offset-2">Vedi le mie prenotazioni →</Link>
           </p>
-          <button type="button" onClick={() => setBookedTitle(null)} aria-label="Chiudi conferma" className="ml-auto rounded-full px-2 py-1 text-inchiostro/70 hover:bg-inchiostro/10"></button>
-        </div>
-      )}
-
-      {inEvidenza && (
-        <div className="card mt-6 !bg-sole/20">
-          <p className="font-bold">Hai scelto: {inEvidenza.titolo}</p>
-          <p className="text-sm text-inchiostro/70 mt-1">{inEvidenza.descrizione}</p>
-          {inEvidenza.phoneOnly ? (
-            <p className="mt-2 text-sm font-bold">
-              Per questo laboratorio la prenotazione è solo telefonica: scrivi a{" "}
-              <a className="text-mare underline" href={`mailto:${emailAssistenza}`}>{emailAssistenza}</a>.
-            </p>
-          ) : (
-            <div className="mt-4 max-w-sm">
-              <button
-                type="button"
-                className="btn-secondary w-full"
-                onClick={() => openBooking(inEvidenza)}
-              >
-                {prenotazioniInPausa
-                  ? "Prenotazioni in pausa"
-                  : inEvidenza.postiDisponibili <= 0
-                    ? "Posti esauriti: mettiti in lista d'attesa"
-                    : "Conferma la prenotazione gratuita"}
-              </button>
-            </div>
-          )}
+          <button type="button" onClick={() => setBookedTitle(null)} aria-label="Chiudi conferma" className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] hover:bg-white/15">
+            <X className="h-5 w-5" aria-hidden />
+          </button>
         </div>
       )}
 
       {prenotazioniInPausa && (
-        <p className="mt-6 rounded-2xl bg-sole/30 px-4 py-3 font-bold">
-          ⏸️ Le prenotazioni sono in pausa: gli organizzatori le riattiveranno presto. Intanto puoi sfogliare i laboratori.
+        <p className="tile mt-6 flex items-center gap-3 bg-sole px-4 py-3 font-extrabold text-[#123240]">
+          <PauseCircle className="h-6 w-6 shrink-0" aria-hidden />
+          Le prenotazioni sono in pausa: gli organizzatori le riattiveranno presto. Intanto puoi sfogliare i laboratori.
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label>
-          <span className="label">Giorno</span>
-          <select className="input" value={giorno} onChange={(e) => setGiorno(e.target.value)}>
-            {GIORNI.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
-          </select>
-        </label>
-        {/* 16. Dropdown menu morph al posto del select categoria */}
-        <DropdownMorph
-          label="Categoria"
-          placeholder="Tutte le categorie"
-          value={categoria}
-          onChange={setCategoria}
-          options={CATEGORIE.map((c) => ({ value: c, label: c }))}
-        />
-        <label>
-          <span className="label">Luogo</span>
-          <select className="input" value={luogo} onChange={(e) => setLuogo(e.target.value)}>
-            <option value="">Tutti i luoghi</option>
-            {LUOGHI.map((l) => <option key={l} value={l}>{l}</option>)}
-          </select>
-        </label>
+      {/* Filtri giorno a tessere + unico select area + ricerca */}
+      <div className="mt-8 grid grid-cols-4 gap-2 sm:gap-3" role="group" aria-label="Filtra per giorno">
+        {GIORNI.map((g) => {
+          const attivo = giorno === g.value;
+          return (
+            <button
+              key={g.value || "tutti"}
+              type="button"
+              aria-pressed={attivo}
+              onClick={() => setGiorno(g.value)}
+              className={`tile min-h-[76px] px-2 py-3 text-center transition-transform duration-150 ${
+                attivo
+                  ? "bg-mare text-white"
+                  : "bg-surface-raised text-inchiostro hover:bg-cielo/50"
+              }`}
+            >
+              <span className={`poster block text-3xl sm:text-4xl ${attivo ? "text-sole" : "text-danger"}`}>{g.numero}</span>
+              <span className="mt-0.5 block text-[13px] font-extrabold uppercase tracking-wide sm:text-sm">{g.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* 11. Ricerca con clear che dissolve il testo */}
-      <div className="mt-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label>
+          <span className="label">Area</span>
+          <select className="input" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+            <option value="">Tutte le aree</option>
+            {CATEGORIE.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
         <ClearableInput
           label="Cerca un laboratorio"
           placeholder="Cerca per titolo o parola chiave… (es. mosaico)"
@@ -227,41 +241,94 @@ export default function WorkshopsPage() {
         />
       </div>
 
-      {/* 12. Skeleton loader and reveal durante il caricamento */}
+      {/* Indice-orario per capitoli-giorno */}
       {loading ? (
-        <SkeletonGrid count={6} />
-      ) : filtrati.length === 0 ? (
-        <p className="card mt-8">Nessun laboratorio per questi filtri. Prova a cambiare giorno, categoria o luogo.</p>
-      ) : (
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtrati.map((w, i) => (
-            <Reveal key={w.id} delay={(i % 3) as 0 | 1 | 2 | 3} className="h-full">
-              <div className="flex h-full flex-col">
-                <WorkshopCard w={w} />
-                {/* Apre il modale di prenotazione (nome, cognome, età, info). */}
-                <div className="mt-2">
-                  <button
-                    type="button"
-                    className="btn-secondary w-full"
-                    onClick={() => openBooking(w)}
-                  >
-                    {w.phoneOnly
-                      ? "Solo telefono "
-                      : prenotazioniInPausa
-                        ? "Prenotazioni in pausa"
-                        : w.postiDisponibili <= 0
-                          ? "Posti esauriti: lista d'attesa"
-                          : "Prenota questo laboratorio"}
-                  </button>
-                </div>
-              </div>
-            </Reveal>
+        <div className="mt-10 space-y-3" aria-label="Caricamento laboratori">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="h-20 animate-pulse rounded-[4px] bg-sabbia" />
           ))}
         </div>
+      ) : filtrati.length === 0 ? (
+        <p className="card mt-10">Nessun laboratorio per questi filtri. Prova a cambiare giorno o area.</p>
+      ) : (
+        capitoli.map((cap) => (
+          <section key={cap.chiave} className="mt-12" aria-label={cap.titolo}>
+            <div className="flex items-center gap-4">
+              <span className="tile flex h-16 w-16 shrink-0 items-center justify-center bg-corallo sm:h-20 sm:w-20" aria-hidden="true">
+                <span className="poster text-4xl text-[#123240] sm:text-5xl">{cap.numero}</span>
+              </span>
+              <div>
+                <h2 className="poster text-4xl sm:text-5xl">{cap.titolo}</h2>
+                <p className="text-[15px] font-bold text-inchiostro/65">
+                  {cap.righe.length} {cap.righe.length === 1 ? "appuntamento" : "appuntamenti"} · ingresso gratuito
+                </p>
+              </div>
+            </div>
+            <div className="mt-5">
+              {cap.righe.map((w) => {
+                const esaurito = w.postiDisponibili <= 0;
+                const passato = new Date(w.dataOra).getTime() <= Date.now();
+                return (
+                  <article key={w.id} className="index-row grid grid-cols-[64px_1fr] items-start gap-x-4 gap-y-3 px-2 py-4 sm:grid-cols-[96px_1fr_auto] sm:px-3">
+                    <p className="poster pt-0.5 text-2xl text-mare sm:text-[32px]">{ora(w.dataOra)}</p>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-lg font-extrabold leading-snug">{w.titolo}</h3>
+                        <span className={`badge ${CATEGORIA_COLORI[w.categoria] ?? "bg-mare text-white"}`}>{w.categoria}</span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 max-w-2xl text-[15px] leading-relaxed text-inchiostro/75">{w.descrizione}</p>
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-bold text-inchiostro/70">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-4 w-4" aria-hidden /> {w.luogo}
+                        </span>
+                        <span>
+                          {w.phoneOnly
+                            ? "Prenotazione solo telefonica"
+                            : passato
+                              ? "Già svolto"
+                              : esaurito
+                                ? "Esaurito"
+                                : w.postiDisponibili <= 5
+                                  ? `Ultimi ${w.postiDisponibili} posti`
+                                  : `${w.postiDisponibili} / ${w.postiTotali} posti liberi`}
+                        </span>
+                      </p>
+                      <div className="mt-2">
+                        <HypeMeter workshopId={w.id} />
+                      </div>
+                    </div>
+                    <div className="col-span-2 sm:col-span-1 sm:pt-1">
+                      {passato ? (
+                        <span className="btn-ghost w-full sm:w-auto" aria-disabled="true">Già svolto</span>
+                      ) : (
+                        <button type="button" className="btn-primary w-full sm:w-auto" onClick={() => openBooking(w)}>
+                          {w.phoneOnly ? (
+                            <><Phone className="h-4 w-4" aria-hidden /> Solo telefono</>
+                          ) : prenotazioniInPausa ? (
+                            "Prenotazioni in pausa"
+                          ) : esaurito ? (
+                            "Lista d'attesa"
+                          ) : (
+                            "Prenota gratis"
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ))
       )}
     </div>
 
-    {/* Modale di prenotazione: fino a 3 partecipanti (nome, cognome, età 10-14, info in più) o lista d'attesa */}
+    {/* Popup guida login: il laboratorio scelto resta salvato nel ritorno */}
+    {guidaWorkshop && (
+      <GuidaLoginPopup workshop={guidaWorkshop} onClose={() => setGuidaWorkshop(null)} />
+    )}
+
+    {/* Popup prenotazione: caratteristiche + fino a 3 partecipanti (nome, cognome, età 10-14, info in più) o lista d'attesa */}
     {bookingWorkshop && me && (
       <BookingForm
         workshop={bookingWorkshop}

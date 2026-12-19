@@ -1,10 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import type { Workshop } from "@/db";
-import { formatDataOra } from "@/components/WorkshopCard";
-import { BookButton, DropdownMorph } from "@/components/interactions/MicroInteractions";
+import { BookButton } from "@/components/interactions/MicroInteractions";
 import { useToast } from "@/components/interactions/Toast";
+import { useDialog } from "@/components/useDialog";
+import { CalendarDays, CheckCircle2, Clock, MapPin, Shapes, Ticket, X } from "lucide-react";
+
+/** Caratteristiche del laboratorio mostrate nel popup prima dei campi. */
+export function Caratteristiche({ w }: { w: Workshop }) {
+  const d = new Date(w.dataOra);
+  const righe = [
+    {
+      Icon: CalendarDays,
+      label: "Giorno",
+      value: d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+    },
+    { Icon: Clock, label: "Orario", value: d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) },
+    { Icon: MapPin, label: "Luogo", value: w.luogo },
+    { Icon: Shapes, label: "Area", value: w.categoria },
+    {
+      Icon: Ticket,
+      label: "Posti rimasti",
+      value: w.postiDisponibili > 0 ? `${w.postiDisponibili} su ${w.postiTotali}` : "Esauriti — lista d'attesa",
+    },
+  ];
+  return (
+    <dl className="mt-4 grid grid-cols-2 gap-2">
+      {righe.map(({ Icon, label, value }) => (
+        <div key={label} className="rounded-[4px] border-2 border-inchiostro/10 bg-cielo/40 px-3 py-2">
+          <dt className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide text-inchiostro/60">
+            <Icon className="h-4 w-4" aria-hidden /> {label}
+          </dt>
+          <dd className="mt-0.5 text-[15px] font-extrabold leading-snug">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 /** Età ammesse: solo 10, 11, 12, 13, 14 anni (menù a tendina). */
 export const ETA_OPZIONI = [10, 11, 12, 13, 14];
@@ -55,14 +89,9 @@ export default function BookingForm({
     setPartecipanti([emptyPartecipante(defaultFirstName, defaultLastName)]);
   }, [defaultFirstName, defaultLastName]);
 
-  // Chiudi con Esc.
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  // Popup accessibile: focus trap, Esc, ritorno focus, scroll bloccato.
+  const chiudi = useCallback(onClose, [onClose]);
+  const dialogRef = useDialog<HTMLDivElement>(chiudi);
 
   function setP(i: number, patch: Partial<Partecipante>) {
     setPartecipanti((list) => list.map((p, j) => (j === i ? { ...p, ...patch } : p)));
@@ -116,7 +145,6 @@ export default function BookingForm({
       setDoneMsg(data.message ?? "Sei in lista d'attesa. Ti avviseremo via email appena si libera un posto.");
       setDone(true);
       onSuccess(workshop.titolo);
-      window.setTimeout(onClose, 1800);
       return true;
     }
 
@@ -143,56 +171,68 @@ export default function BookingForm({
     );
     setDone(true);
     onSuccess(workshop.titolo);
-    // Lascia vedere check + coriandoli, poi chiudi il modale.
-    window.setTimeout(onClose, 1500);
+    // Conferma visibile nel popup: chiude l'utente (o va alle prenotazioni).
     return true;
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-inchiostro/50 p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#123240]/60 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={mode === "attesa" ? `Lista d'attesa per ${workshop.titolo}` : `Prenota ${workshop.titolo}`}
       onClick={onClose}
     >
       <div
-        className="card max-h-[90vh] w-full max-w-lg overflow-y-auto"
+        ref={dialogRef}
+        className="card max-h-[100dvh] w-full max-w-lg overflow-y-auto rounded-b-none sm:max-h-[92vh] sm:rounded-b-[6px]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-bold">
+            <h2 className="poster text-3xl">
               {mode === "attesa" ? "Lista d'attesa" : "Prenota il laboratorio"}
             </h2>
-            <p className="mt-1 text-sm font-bold">{workshop.titolo}</p>
-            <p className="text-sm text-inchiostro/70">
-              {formatDataOra(workshop.dataOra)} · {workshop.luogo}
-            </p>
-            {mode === "attesa" && (
-              <p className="mt-2 rounded-2xl bg-sole/20 px-3 py-2 text-sm font-bold">
-                Posti esauriti: ti iscriviamo in lista d&apos;attesa e ti avvisiamo via email appena si libera un posto.
-              </p>
-            )}
+            <p className="mt-1 text-lg font-extrabold leading-snug">{workshop.titolo}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Chiudi"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-inchiostro/70 transition hover:bg-inchiostro/10"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] transition hover:bg-inchiostro/10"
           >
-                      </button>
+            <X className="h-6 w-6" aria-hidden />
+          </button>
         </div>
+        <Caratteristiche w={workshop} />
+        {mode === "attesa" && (
+          <p className="mt-3 rounded-[4px] bg-sole px-3 py-2 text-[15px] font-extrabold text-[#123240]">
+            Posti esauriti: ti iscriviamo in lista d&apos;attesa e ti avvisiamo via email appena si libera un posto.
+          </p>
+        )}
 
         {/* 10. Error state shake a ogni errore di validazione */}
         <div key={shakeKey} className={error ? "mi-shake" : ""}>
           {error && (
-            <p role="alert" className="mt-4 rounded-2xl bg-red-100 px-4 py-3 font-bold text-red-700">
+            <p role="alert" className="mt-4 rounded-[4px] bg-sole px-4 py-3 font-extrabold text-[#123240]">
               {error}
             </p>
           )}
           {done ? (
-            <p className="mt-4 rounded-2xl bg-green-100 px-4 py-3 font-bold text-green-800">{doneMsg}</p>
+            <div className="mt-4">
+              <p className="tile flex items-start gap-3 bg-foglia-700 px-4 py-4 font-bold text-white" role="status">
+                <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0" aria-hidden />
+                <span>{doneMsg}</span>
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Link href="/mie-prenotazioni" className="btn-primary w-full">
+                  Le mie prenotazioni
+                </Link>
+                <button type="button" className="btn-ghost w-full" onClick={onClose}>
+                  Chiudi
+                </button>
+              </div>
+            </div>
           ) : (
             <form
               className="mt-4 space-y-4"
@@ -202,7 +242,7 @@ export default function BookingForm({
               }}
             >
               {partecipanti.map((p, i) => (
-                <fieldset key={i} className="rounded-3xl border-2 border-inchiostro/10 p-4">
+                <fieldset key={i} className="rounded-[4px] border-2 border-inchiostro/15 p-4">
                   <legend className="px-2 text-sm font-bold">
                     Partecipante {i + 1}
                     {partecipanti.length > 1 && (
@@ -242,16 +282,21 @@ export default function BookingForm({
                     </label>
                   </div>
 
-                  {/* Età: menù a tendina con solo 10, 11, 12, 13, 14 anni */}
-                  <div className="mt-4">
-                    <DropdownMorph
-                      label="Età del partecipante *"
-                      placeholder="— Seleziona l'età —"
+                  {/* Età: menù a tendina nativo con solo 10, 11, 12, 13, 14 anni */}
+                  <label className="mt-4 block">
+                    <span className="label">Età del partecipante *</span>
+                    <select
+                      className="input"
+                      required
                       value={p.age}
-                      onChange={(v) => setP(i, { age: v })}
-                      options={ETA_OPZIONI.map((n) => ({ value: String(n), label: `${n} anni` }))}
-                    />
-                  </div>
+                      onChange={(e) => setP(i, { age: e.target.value })}
+                    >
+                      <option value="">— Seleziona l&apos;età —</option>
+                      {ETA_OPZIONI.map((n) => (
+                        <option key={n} value={n}>{n} anni</option>
+                      ))}
+                    </select>
+                  </label>
 
                   <label className="mt-4 block">
                     <span className="label">Info in più (opzionale)</span>

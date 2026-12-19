@@ -40,7 +40,7 @@ export default function SupportBanner() {
   }
 
   return (
-    <div className="border-t border-inchiostro/10 bg-sole/20 px-4 py-3">
+    <div className="border-t-2 border-inchiostro/15 bg-sabbia px-4 py-3">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-sm">
         <p>
           <strong>Hai bisogno di aiuto?</strong> Scrivici:{" "}
@@ -61,7 +61,7 @@ export default function SupportBanner() {
           type="button"
           onClick={chiudi}
           aria-label="Chiudi il banner di assistenza"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-inchiostro/70 hover:bg-inchiostro/10"
+          className="flex h-11 w-11 items-center justify-center rounded-[4px] text-inchiostro/70 hover:bg-inchiostro/10"
         >
           <X className="h-5 w-5" aria-hidden />
         </button>
