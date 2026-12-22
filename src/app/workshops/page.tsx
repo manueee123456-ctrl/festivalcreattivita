@@ -177,6 +177,11 @@ export default function WorkshopsPage() {
             Tutti gratuiti, per ragazze e ragazzi dai 10 ai 14 anni e famiglie.
             Scegli il giorno, filtra per area e prenota il tuo posto.
           </p>
+          <p className="mt-3 max-w-2xl rounded-[4px] border-2 border-inchiostro/15 bg-cielo/40 px-4 py-3 text-[15px] font-bold">
+            Programma in aggiornamento: laboratori, orari e posti possono cambiare fino alla
+            conferma ufficiale degli organizzatori. Se hai prenotato e qualcosa cambia, ti
+            avvisiamo via email.
+          </p>
         </Reveal>
       </div>
     </div>
@@ -259,7 +264,7 @@ export default function WorkshopsPage() {
               </span>
               <div>
                 <h2 className="poster text-4xl sm:text-5xl">{cap.titolo}</h2>
-                <p className="text-[15px] font-bold text-inchiostro/65">
+                <p className="text-[15px] font-bold text-inchiostro/70">
                   {cap.righe.length} {cap.righe.length === 1 ? "appuntamento" : "appuntamenti"} · ingresso gratuito
                 </p>
               </div>

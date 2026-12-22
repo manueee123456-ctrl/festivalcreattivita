@@ -105,7 +105,7 @@ export default async function Home() {
   }
   const speciali = lista.filter((w) => w.categoria === "Evento speciale");
   const anteprima = lista.filter((w) => w.categoria !== "Evento speciale").slice(0, 6);
-  const postiTotali = lista.reduce((s, w) => s + w.postiTotali, 0);
+  const postiTotali = lista.filter((w) => w.categoria !== "Evento speciale").reduce((s, w) => s + w.postiTotali, 0);
   const organizzatori = [
     { name: "Ci.Vi.Vo. Creattività", role: "Volontari civici", tile: "border-t-danger" },
     { name: "Scuola Agostino Di Duccio", role: "Scuola secondaria di 1° grado", tile: "border-t-mare" },
@@ -204,14 +204,14 @@ export default async function Home() {
           <Reveal>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-inchiostro/80">
               Niente lezioni frontali: artigiani, insegnanti e volontari guidano laboratori
-              veri tra scuola, parco e mare. Ogni ragazzo esce con qualcosa che ha fatto lui.
+              veri tra scuola, parco e mare. In molti laboratori si porta a casa qualcosa fatto con le proprie mani.
             </p>
           </Reveal>
           {lista.length > 0 && (
             <div className="mt-10 grid grid-cols-3 gap-4 border-t-2 border-inchiostro/15 pt-8">
               {[
                 { value: lista.length, label: "Laboratori ed eventi" },
-                { value: postiTotali, label: "Posti gratuiti" },
+                { value: postiTotali, label: "Posti laboratorio gratuiti" },
                 { value: 3, label: "Giorni di festival" },
               ].map((s) => (
                 <div key={s.label}>
@@ -270,7 +270,7 @@ export default async function Home() {
                 <article key={w.id} className="index-row grid grid-cols-[64px_1fr] items-center gap-x-4 gap-y-2 px-2 py-4 sm:grid-cols-[110px_1fr_auto] sm:px-3">
                   <div>
                     <p className="poster text-2xl text-mare sm:text-3xl">{ora(w.dataOra)}</p>
-                    <p className="text-[13px] font-extrabold uppercase tracking-wide text-inchiostro/60">{giornoBreve(w.dataOra)}</p>
+                    <p className="text-[13px] font-extrabold uppercase tracking-wide text-inchiostro/70">{giornoBreve(w.dataOra)}</p>
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-lg font-extrabold leading-snug">{w.titolo}</h3>
@@ -331,7 +331,7 @@ export default async function Home() {
             <Reveal key={e.key} className="h-full">
               <article
                 className={`tile flex h-full flex-col p-6 sm:p-8 ${
-                  e.notte ? "bg-[#08364A] text-white" : "border-t-[6px] border-t-sole bg-sabbia text-[#123240]"
+                  e.notte ? "bg-[#08364A] text-white" : "border-t-[6px] border-t-sole bg-sabbia text-inchiostro"
                 }`}
               >
                 {e.notte ? (
@@ -340,7 +340,7 @@ export default async function Home() {
                   <Users className="h-10 w-10" aria-hidden />
                 )}
                 <h3 className="poster mt-4 text-4xl sm:text-5xl">{e.titolo}</h3>
-                <p className={`mt-3 text-[17px] leading-relaxed ${e.notte ? "text-white/85" : "text-[#123240]/85"}`}>
+                <p className={`mt-3 text-[17px] leading-relaxed ${e.notte ? "text-white/85" : "text-inchiostro/85"}`}>
                   {e.testo}
                 </p>
                 <p className="mt-4 text-[15px] font-extrabold uppercase tracking-wide">{e.meta}</p>
@@ -497,7 +497,7 @@ export default async function Home() {
                   <span className="mt-2 block text-[15px] font-extrabold leading-tight text-[#123240]">
                     {s.nome}
                   </span>
-                  <span className="text-[13px] font-bold uppercase tracking-wide text-[#123240]/60">
+                  <span className="text-[13px] font-bold uppercase tracking-wide text-inchiostro/70">
                     {s.tipo === "patrocinio" ? "Patrocinio" : "Sponsor"}
                   </span>
                 </Link>

@@ -17,6 +17,10 @@ export const users = sqliteTable(
     role: text("role", { enum: ROLES }).notNull().default("user"),
     /** Incrementata a ogni reset password: invalida i JWT emessi prima. */
     tokenVersion: integer("token_version").notNull().default(0),
+    /** Prova presa visione privacy/termini e dichiarazione genitoriale (audit 22/12/2026). */
+    privacyAckAt: text("privacy_ack_at"),
+    privacyVersion: text("privacy_version"),
+    parentDeclarationAt: text("parent_declaration_at"),
     createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
   },
   (t) => [uniqueIndex("users_email_unique").on(t.email)],
@@ -82,6 +86,8 @@ export const bookings = sqliteTable(
     participantAge: integer("participant_age"),
     // Info in più opzionali (es. allergie, esigenze, note): max 500 caratteri.
     extraInfo: text("extra_info"),
+    /** Consenso esplicito dati salute (extraInfo), timestamp; null se nessuna info. */
+    healthConsentAt: text("health_consent_at"),
     /** Codice personale del biglietto (es. CR-AB12CD): è il contenuto del QR. */
     code: text("code").notNull().default(""),
     /** Raggruppa fino a 3 partecipanti prenotati insieme in un'unica operazione. */
@@ -121,6 +127,7 @@ export const waitlist = sqliteTable("waitlist", {
   participantLastName: text("participant_last_name").notNull(),
   participantAge: integer("participant_age").notNull(),
   extraInfo: text("extra_info"),
+  healthConsentAt: text("health_consent_at"),
   status: text("status", { enum: ["in_attesa", "avvisato", "convertita", "uscita"] })
     .notNull()
     .default("in_attesa"),

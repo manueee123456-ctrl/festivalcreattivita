@@ -98,11 +98,38 @@ export default function PrivacyPage() {
             <DaCompletare>se e come verranno scattate foto/video, liberatorie dei genitori,
             dove saranno pubblicate</DaCompletare>.
           </li>
+          <li>
+            <strong>Controllo accessi:</strong> codice QR personale e ora di ingresso
+            (checked-in), per sicurezza e gestione dei posti. La fotocamera dello staff per
+            scansionare il QR non registra né invia immagini.
+          </li>
+          <li>
+            <strong>“Mi piace / Sono entusiasta” (hype):</strong> voto di interesse legato al tuo
+            account, un voto per laboratorio, mostrato solo come conteggio. Non è una recensione.
+          </li>
+          <li>
+            <strong>Ruoli staff e Staff Radio:</strong> alcuni account hanno ruoli (admin,
+            controllore, helper); i messaggi della radio interna restano visibili solo allo staff
+            autorizzato e non devono contenere dati dei minori.
+          </li>
+          <li>
+            <strong>Log tecnici e anti-abuso:</strong> indirizzo IP usato temporaneamente per
+            limitare tentativi di accesso/OTP e log del fornitore di hosting, per sicurezza.
+          </li>
+          <li>
+            <strong>Corrispondenza:</strong> se ci scrivi per assistenza o sponsorizzazioni,
+            trattiamo email e contenuto del messaggio per risponderti.
+          </li>
+          <li>
+            <strong>Link esterni:</strong> “Indicazioni stradali” apre Google Maps e i link
+            sponsor aprono siti di terzi: da quel momento valgono le loro informative.
+          </li>
         </ul>
         <p>
           Non usiamo Google Analytics né altri strumenti di analytics, profilazione o
           pubblicità. L&apos;indicizzazione su Google (SEO/Search Console) non è tracciamento
-          degli utenti e non installa cookie.
+          degli utenti e non installa cookie. OpenStreetMap, per le tile della mappa caricate
+          solo col tuo consenso, agisce come titolare autonomo per quei dati tecnici.
         </p>
 
         <h2 className="poster text-3xl">4. Per quanto li conserviamo</h2>
@@ -130,9 +157,7 @@ export default function PrivacyPage() {
             Spazio economico europeo con garanzie GDPR (clausole contrattuali standard/DPF).
           </li>
           <li>
-            <strong>OpenStreetMap</strong> — tile della mappa, solo con il tuo consenso alla
-            categoria “Funzionalità” (vedi cookie policy): il tuo browser contatta
-            tile.openstreetmap.org.
+            <strong>OpenStreetMap</strong> — tile della mappa, solo con il tuo consenso alla categoria “Funzionalità” (vedi cookie policy): il tuo browser contatta tile.openstreetmap.org; per quei dati tecnici OpenStreetMap è titolare autonomo, non nostro responsabile.
           </li>
         </ul>
         <p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { readConsent, saveConsent, type ConsentChoices } from "@/components/consent";
 import { X } from "lucide-react";
@@ -18,6 +18,7 @@ export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
   const [personalizza, setPersonalizza] = useState(false);
   const [funzionalita, setFunzionalita] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
 
   const check = useCallback(() => {
     setVisible(readConsent() === null);
@@ -35,6 +36,17 @@ export default function CookieBanner() {
     return () => window.removeEventListener("creattivita:apri-cookie", apri);
   }, [check]);
 
+  useEffect(() => {
+    if (!visible) return;
+    bannerRef.current?.querySelector<HTMLElement>("h2")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") scegli({ funzionalita: false });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+
   function scegli(scelte: ConsentChoices) {
     saveConsent(scelte);
     setVisible(false);
@@ -45,6 +57,7 @@ export default function CookieBanner() {
 
   return (
     <div
+      ref={bannerRef}
       className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-3 sm:px-6 sm:pb-6"
       role="dialog"
       aria-label="Informativa cookie e privacy"
@@ -52,7 +65,7 @@ export default function CookieBanner() {
     >
       <div className="card mx-auto flex max-h-[calc(100dvh-1.5rem)] max-w-3xl flex-col !p-4 shadow-2xl sm:!p-5">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="poster text-2xl">Cookie e privacy</h2>
+          <h2 tabIndex={-1} className="poster text-2xl outline-none">Cookie e privacy</h2>
           {/* La X = rifiuto: si continua senza traccianti non tecnici. */}
           <button
             type="button"
@@ -69,7 +82,7 @@ export default function CookieBanner() {
           consenti, funzionalità di terze parti non analitiche come la mappa.{" "}
           <strong>Non usiamo cookie di profilazione né strumenti di analytics.</strong>{" "}
           Puoi accettare, rifiutare o scegliere per finalità: la scelta vale 6 mesi e puoi
-          cambiarla in ogni momento dal link “Gestisci cookie” nel footer.{" "}
+          cambiarla in ogni momento dal link “Preferenze cookie” nel footer. Chiudendo con la X continui senza funzionalità di terze parti.{" "}
           <Link href="/privacy" className="font-bold text-mare underline">Informativa privacy</Link>
           {" · "}
           <Link href="/cookie" className="font-bold text-mare underline">Cookie policy</Link>
@@ -129,7 +142,7 @@ export default function CookieBanner() {
               <button type="button" className="btn-secondary flex-1" onClick={() => scegli({ funzionalita: false })}>
                 Rifiuta
               </button>
-              <button type="button" className="btn-ghost flex-1" onClick={() => setPersonalizza(true)}>
+              <button type="button" className="btn-secondary flex-1" onClick={() => setPersonalizza(true)}>
                 Personalizza
               </button>
             </>

@@ -93,7 +93,7 @@ export default function RadioPage() {
         Chat interna dello staff (admin, helper e controllori): coordinamento, cambi di
         programma e avvisi rapidi durante il festival. I partecipanti non la vedono.
       </p>
-      {error && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
 
       <div className="card mt-6 flex h-[55vh] flex-col !p-4">
         <div className="flex-1 space-y-3 overflow-y-auto pr-1">

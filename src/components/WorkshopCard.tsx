@@ -50,7 +50,7 @@ export default function WorkshopCard({ w }: { w: Workshop }) {
             {passato ? (
               <span className="badge bg-sabbia text-inchiostro">Già svolto</span>
             ) : soloTelefono ? (
-              <span className="badge bg-sole/50 text-[#123240]">Solo telefono</span>
+              <span className="badge bg-sole text-[#123240]">Solo telefono</span>
             ) : esaurito ? (
               <span className="badge bg-danger text-white">Esaurito</span>
             ) : quasiEsaurito ? (

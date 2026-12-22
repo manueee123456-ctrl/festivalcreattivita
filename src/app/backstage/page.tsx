@@ -90,7 +90,7 @@ export default function BackstagePage() {
           {corrente && (
             <>
               <p className="mt-4 text-lg font-bold leading-relaxed">{corrente.domanda}</p>
-              {errore && <p className="mt-3 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{errore}</p>}
+              {errore && <p role="alert" className="mt-3 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{errore}</p>}
               <form onSubmit={verifica} className="mt-4 space-y-3">
                 <label>
                   <span className="label">La tua risposta</span>

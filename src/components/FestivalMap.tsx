@@ -48,7 +48,7 @@ export const LUOGHI_MAPPA: Luogo[] = [
     lat: 44.02852,
     lon: 12.62602,
     icona: "M",
-    colore: "#14919B",
+    colore: "#0D7A86",
     nota: "Eventi conclusivi e appuntamenti serali, fronte mare. Dalla fermata Miramare: ~15 min a piedi.",
   },
   {
@@ -79,7 +79,13 @@ export default function FestivalMap() {
   }, []);
 
   useEffect(() => {
-    if (!consenso || !ref.current || mapRef.current) return;
+    if (!consenso) {
+      const m = mapRef.current as { remove?: () => void } | null;
+      m?.remove?.();
+      mapRef.current = null;
+      return;
+    }
+    if (!ref.current || mapRef.current) return;
     let cancelled = false;
     (async () => {
       const L = (await import("leaflet")).default;
@@ -87,16 +93,16 @@ export default function FestivalMap() {
       const map = L.map(ref.current, { scrollWheelZoom: false }).setView([44.0295, 12.6215], 15);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
       }).addTo(map);
       for (const l of LUOGHI_MAPPA) {
         const icon = L.divIcon({
           className: "",
-          html: `<span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:4px;background:${l.colore};color:#fff;font-size:16px;font-weight:800;font-family:system-ui;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.3)">${l.icona}</span>`,
+          html: `<span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:4px;background:${l.colore};color:${l.colore === "#FF6B4A" ? "#123240" : "#fff"};font-size:16px;font-weight:800;font-family:system-ui;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.3)">${l.icona}</span>`,
           iconSize: [38, 38],
           iconAnchor: [19, 19],
         });
-        L.marker([l.lat, l.lon], { icon })
+        L.marker([l.lat, l.lon], { icon, title: l.nome, alt: l.nome })
           .addTo(map)
           .bindPopup(
             `<strong>${l.nome}</strong><br/>${l.indirizzo}<br/>${l.nota}<br/><a href="${directionsUrl(l)}" target="_blank" rel="noopener">Indicazioni stradali →</a>`,
@@ -135,7 +141,7 @@ export default function FestivalMap() {
       <div
         ref={ref}
         className="tile h-[420px] w-full overflow-hidden border-2 border-inchiostro/15"
-        role="application"
+        role="region"
         aria-label="Mappa interattiva delle location del festival a Miramare"
       />
       <p className="mt-2 text-xs text-inchiostro/70">

@@ -30,7 +30,7 @@ export function Caratteristiche({ w }: { w: Workshop }) {
     <dl className="mt-4 grid grid-cols-2 gap-2">
       {righe.map(({ Icon, label, value }) => (
         <div key={label} className="rounded-[4px] border-2 border-inchiostro/10 bg-cielo/40 px-3 py-2">
-          <dt className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide text-inchiostro/60">
+          <dt className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide text-inchiostro/70">
             <Icon className="h-4 w-4" aria-hidden /> {label}
           </dt>
           <dd className="mt-0.5 text-[15px] font-extrabold leading-snug">{value}</dd>
@@ -80,9 +80,10 @@ export default function BookingForm({
     emptyPartecipante(defaultFirstName, defaultLastName),
   ]);
   const [error, setError] = useState("");
-  const [shakeKey, setShakeKey] = useState(0);
+  const [, setShakeKey] = useState(0);
   const [done, setDone] = useState(false);
   const [doneMsg, setDoneMsg] = useState("");
+  const [consensoSalute, setConsensoSalute] = useState(false);
 
   // Se l'account cambia (o il modale si riapre), riprecompila nome/cognome.
   useEffect(() => {
@@ -116,6 +117,8 @@ export default function BookingForm({
       if (!p.age) return fail(`Partecipante ${n}: seleziona l'età dal menù (10-14 anni).`);
       const age = Number(p.age);
       if (!Number.isInteger(age) || age < 10 || age > 14) return fail(`Partecipante ${n}: l'età deve essere tra 10 e 14 anni.`);
+      if (p.extraInfo.trim() && !consensoSalute)
+        return fail("Per salvare le info in più (possibili dati sulla salute) serve il tuo consenso esplicito: spunta la casella sotto le info.");
       if (p.extraInfo.length > MAX_EXTRA_INFO)
         return fail(`Partecipante ${n}: le info in più sono troppo lunghe (max ${MAX_EXTRA_INFO} caratteri).`);
     }
@@ -138,6 +141,7 @@ export default function BookingForm({
           participantLastName: p.lastName.trim(),
           participantAge: Number(p.age),
           extraInfo: p.extraInfo.trim() || null,
+          healthConsent: consensoSalute,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -158,6 +162,7 @@ export default function BookingForm({
           lastName: p.lastName.trim(),
           age: Number(p.age),
           extraInfo: p.extraInfo.trim() || null,
+          healthConsent: consensoSalute,
         })),
       }),
     });
@@ -212,7 +217,7 @@ export default function BookingForm({
         )}
 
         {/* 10. Error state shake a ogni errore di validazione */}
-        <div key={shakeKey} className={error ? "mi-shake" : ""}>
+        <div className={error ? "mi-shake" : ""}>
           {error && (
             <p role="alert" className="mt-4 rounded-[4px] bg-sole px-4 py-3 font-extrabold text-[#123240]">
               {error}
@@ -248,7 +253,7 @@ export default function BookingForm({
                     {partecipanti.length > 1 && (
                       <button
                         type="button"
-                        className="ml-2 font-bold text-red-700 underline"
+                        className="ml-2 font-bold text-danger underline"
                         onClick={() => setPartecipanti((list) => list.filter((_, j) => j !== i))}
                       >
                         Rimuovi
@@ -329,9 +334,19 @@ export default function BookingForm({
                 </button>
               )}
               <p className="-mt-1 text-xs text-inchiostro/70">
+                Usiamo nome, cognome ed età solo per gestire questa prenotazione gratuita, i posti e il QR di accesso.
                 Il festival è pensato per ragazze e ragazzi dai 10 ai 14 anni. Puoi prenotare fino a {MAX_PARTECIPANTI} partecipanti alla volta.
-                Prenotando dichiari di essere il genitore/responsabile dei partecipanti (o di avere la sua autorizzazione).
+                Prenotando dichiari di essere il genitore/responsabile dei partecipanti (o di avere la sua autorizzazione) e accetti i{" "}
+                <Link href="/termini" className="font-bold text-mare underline">termini e condizioni</Link>; vedi anche l&apos;
+                <Link href="/privacy" className="font-bold text-mare underline">informativa privacy</Link>.
+                I campi con * sono obbligatori.
               </p>
+              {partecipanti.some((p) => p.extraInfo.trim()) && (
+                <label className="flex items-start gap-3 text-sm">
+                  <input type="checkbox" checked={consensoSalute} onChange={(e) => setConsensoSalute(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#0D7A86]" />
+                  <span>Acconsento esplicitamente al trattamento delle info in più che ho scritto (possibili dati sulla salute, es. allergie) solo per la sicurezza dei partecipanti durante il laboratorio.</span>
+                </label>
+              )}
 
               {/* 3+4+7. Text state swaps + confetti + success check */}
               {mode === "attesa" ? (

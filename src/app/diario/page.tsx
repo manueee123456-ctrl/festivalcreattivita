@@ -129,7 +129,7 @@ export default function DiarioPage() {
       <h1 className="poster text-5xl sm:text-6xl">Diario del festival</h1>
       <p className="mt-2 text-inchiostro/70">
         Segna le attività che hai fatto e le tue note: il diario resta sul tuo dispositivo
-        (non viene inviato a nessuno) e puoi esportarlo quando vuoi.
+        (non viene inviato a nessuno) e puoi esportarlo quando vuoi. Attenzione: resta su questo dispositivo, quindi chi usa questo telefono o browser può leggerlo.
       </p>
       <p className="mt-2 text-sm font-bold">
         Attività fatte: {fatte} / {voci.length}

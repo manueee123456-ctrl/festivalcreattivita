@@ -64,7 +64,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
-  const [shakeKey, setShakeKey] = useState(0);
+  const [, setShakeKey] = useState(0);
 
   const open = useCallback<OpenAuth>((m = "login", onSuccess) => {
     onSuccessRef.current = onSuccess ?? null;
@@ -105,8 +105,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
         riuscito(data.user ?? { nome: "", cognome: "" }, "Accesso riuscito! Bentornato/a.");
       } else if (mode === "register") {
         if (!genitore) return fail("L'account va creato da un genitore/responsabile o da un maggiorenne: conferma la dichiarazione.");
-        if (!consenso) return fail("Per iscriverti devi accettare l'informativa privacy.");
-        const { res, data } = await post("/api/auth/register-request", form);
+        if (!consenso) return fail("Per iscriverti devi confermare di aver letto privacy e cookie policy e accettare i termini.");
+        const { res, data } = await post("/api/auth/register-request", { ...form, parentDeclaration: genitore, privacyAck: consenso });
         if (!res.ok) return fail(data.error ?? "Registrazione non riuscita.");
         setInfo(data.message ?? "Ti abbiamo inviato un codice di verifica via email.");
         toast.ok("Codice inviato! Controlla la tua email.");
@@ -135,7 +135,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
   async function reinvia() {
     setBusy(true); setError("");
-    const { res, data } = await post("/api/auth/register-request", form);
+    const { res, data } = await post("/api/auth/register-request", { ...form, parentDeclaration: genitore, privacyAck: consenso });
     setBusy(false);
     if (!res.ok) return fail(data.error ?? "Invio non riuscito.");
     setInfo("Nuovo codice inviato: controlla la tua email (valido 10 minuti).");
@@ -161,7 +161,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     <Ctx.Provider value={open}>
       {children}
       {mode && (
-        <AuthShell key={shakeKey} label={TITOLI[mode]} shake={!!error} onClose={close}>
+        <AuthShell label={TITOLI[mode]} shake={!!error} onClose={close}>
             <div className="sea-bar -mx-6 -mt-6 mb-5 h-2" aria-hidden="true" />
             <div className="flex items-start justify-between gap-3">
               <h2 className="poster text-4xl">{TITOLI[mode]}</h2>
@@ -209,7 +209,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
                   </label>
                   <label className="flex items-start gap-3 text-sm">
                     <input type="checkbox" checked={consenso} onChange={(e) => setConsenso(e.target.checked)} required className="mt-1 h-5 w-5 shrink-0 accent-[#0D7A86]" />
-                    <span>Ho letto l&apos;<Link href="/privacy" onClick={close} className="font-bold text-mare underline">informativa privacy</Link> e la <Link href="/cookie" onClick={close} className="font-bold text-mare underline">cookie policy</Link> e acconsento al trattamento dei dati per le prenotazioni del festival.</span>
+                    <span>Ho letto l&apos;<Link href="/privacy" onClick={close} className="font-bold text-mare underline">informativa privacy</Link> e la <Link href="/cookie" onClick={close} className="font-bold text-mare underline">cookie policy</Link> e accetto i <Link href="/termini" onClick={close} className="font-bold text-mare underline">termini e condizioni</Link>. I dati dell&apos;account servono per accesso, prenotazioni gratuite e QR di ingresso.</span>
                   </label>
                 </>
               )}

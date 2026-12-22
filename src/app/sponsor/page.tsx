@@ -41,7 +41,7 @@ export default async function SponsorPage() {
             <h1 className="poster mt-4 text-6xl sm:text-7xl">Chi lo rende possibile</h1>
             <p className="mt-3 max-w-2xl text-lg text-inchiostro/75">
               Creattività esiste grazie al lavoro dei volontari, alle istituzioni che lo
-              patrocinano e alle realtà locali che lo sostengono. Nomi e loghi veri, in chiaro.
+              patrocinano e alle realtà locali che lo sostengono. Elenco in aggiornamento: nomi, loghi e ruoli definitivi sono quelli confermati dagli organizzatori per l’edizione 2027.
             </p>
           </Reveal>
         </div>
@@ -75,7 +75,7 @@ export default async function SponsorPage() {
                   <article className="tile tile-hover h-full bg-white p-3">
                     <SponsorLogo nome={s.nome} logoUrl={s.logoUrl} heightClass={i % 5 === 0 ? "h-28" : "h-24"} />
                     <h3 className="mt-2 text-[15px] font-extrabold leading-tight text-[#123240]">{s.nome}</h3>
-                    <p className="text-[13px] font-bold uppercase tracking-wide text-[#123240]/60">Patrocinio</p>
+                    <p className="text-[13px] font-bold uppercase tracking-wide text-inchiostro/70">Patrocinio</p>
                     {s.descrizione && <p className="mt-1 text-sm text-[#123240]/70">{s.descrizione}</p>}
                     {s.sitoUrl && (
                       <a className="mt-1 inline-flex min-h-[44px] items-center font-extrabold text-[#0B4F6C] underline underline-offset-2" href={s.sitoUrl} target="_blank" rel="noopener">
@@ -101,7 +101,7 @@ export default async function SponsorPage() {
                   <article className="tile tile-hover h-full bg-white p-3">
                     <SponsorLogo nome={s.nome} logoUrl={s.logoUrl} heightClass={i % 4 === 2 ? "h-28" : "h-24"} />
                     <h3 className="mt-2 text-[15px] font-extrabold leading-tight text-[#123240]">{s.nome}</h3>
-                    <p className="text-[13px] font-bold uppercase tracking-wide text-[#123240]/60">Sponsor</p>
+                    <p className="text-[13px] font-bold uppercase tracking-wide text-inchiostro/70">Sponsor</p>
                     {s.descrizione && <p className="mt-1 text-sm text-[#123240]/70">{s.descrizione}</p>}
                     {s.sitoUrl && (
                       <a className="mt-1 inline-flex min-h-[44px] items-center font-extrabold text-[#0B4F6C] underline underline-offset-2" href={s.sitoUrl} target="_blank" rel="noopener">

@@ -137,7 +137,7 @@ export default function MiePrenotazioniPage() {
                 <div className="flex shrink-0 flex-col items-center gap-2">
                   {b.code && <QrCode value={b.code} size={140} />}
                   {b.code && <p className="font-mono text-sm font-bold">{b.code}</p>}
-                  <button className="btn-ghost !text-red-700" disabled={cancelling === b.id} onClick={() => disdici(b.id, b.workshop.titolo)}>
+                  <button className="btn-ghost !text-danger" disabled={cancelling === b.id} onClick={() => disdici(b.id, b.workshop.titolo)}>
                     {cancelling === b.id ? "Disdetta…" : "Disdici"}
                   </button>
                 </div>

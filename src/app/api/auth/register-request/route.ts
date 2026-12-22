@@ -13,6 +13,8 @@ const Body = z.object({
   cognome: z.string().trim().min(2, "Il cognome è obbligatorio.").max(60),
   email: z.string().trim().toLowerCase().email("Inserisci un indirizzo email valido."),
   password: z.string().min(8, "La password deve avere almeno 8 caratteri."),
+  parentDeclaration: z.literal(true, { errorMap: () => ({ message: "Devi dichiarare di essere genitore/responsabile o maggiorenne autorizzato." }) }),
+  privacyAck: z.literal(true, { errorMap: () => ({ message: "Devi confermare di aver letto privacy e cookie policy e accettare i termini." }) }),
 });
 
 /**
@@ -46,9 +48,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Esiste già un account con questa email. Prova ad accedere." }, { status: 409 });
     }
 
+    const now = new Date().toISOString();
     const code = await createOtp(email, "register", {
       nome,
       cognome,
+      privacyAckAt: now,
+      privacyVersion: "2026-12-22",
+      parentDeclarationAt: now,
       passwordHash: await hashPassword(password),
     });
     const sent = await sendOtpEmail(email, nome, code, "register").catch((e) => {

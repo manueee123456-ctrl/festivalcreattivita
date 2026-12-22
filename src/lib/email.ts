@@ -112,8 +112,7 @@ export async function sendBookingConfirmationEmail(
   const participantHtml = list
     .map(
       (p) =>
-        `<li>Partecipante: <strong>${escapeHtml(p.firstName)} ${escapeHtml(p.lastName)}</strong> — ${p.age} anni${p.code ? ` — codice biglietto: <strong>${escapeHtml(p.code)}</strong>` : ""}</li>
-       ${p.extraInfo ? `<li>Info in più: ${escapeHtml(p.extraInfo)}</li>` : ""}`,
+        `<li>Partecipante: <strong>${escapeHtml(p.firstName)} ${escapeHtml(p.lastName)}</strong> — ${p.age} anni${p.code ? ` — codice biglietto: <strong>${escapeHtml(p.code)}</strong>` : ""}</li>`,
     )
     .join("");
   return sendEmailBrevo({

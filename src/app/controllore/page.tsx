@@ -287,7 +287,7 @@ export default function ControllorePage() {
                             {p.checkedInAt ? (
                               <span className="font-bold text-foglia">{new Date(p.checkedInAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</span>
                             ) : p.status === "cancellata" ? (
-                              <span className="text-red-700">Cancellata</span>
+                              <span className="font-bold text-danger">Cancellata</span>
                             ) : (
                               <span className="text-inchiostro/70">—</span>
                             )}

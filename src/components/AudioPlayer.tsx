@@ -27,7 +27,7 @@ function Track({ track }: { track: AudioTrack }) {
         di {track.autore} — {track.descrizione}
       </p>
       {mancante ? (
-        <p className="mt-3 rounded-[4px] bg-sole/30 px-3 py-2 text-sm font-bold text-[#123240]" role="status">
+        <p className="mt-3 rounded-[4px] bg-sole px-3 py-2 text-sm font-bold text-[#123240]" role="status">
           File audio non disponibile al momento.
         </p>
       ) : (

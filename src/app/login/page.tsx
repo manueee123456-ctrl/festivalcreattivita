@@ -20,7 +20,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [shakeKey, setShakeKey] = useState(0);
+  const [, setShakeKey] = useState(0);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -63,7 +63,7 @@ export default function LoginPage() {
     <div className="mx-auto max-w-md px-4 py-12">
       <div className="sea-bar mb-0 h-2 w-full rounded-t-[4px]" aria-hidden="true" />
       {/* 10. Error state shake: la card trema a ogni errore */}
-      <div key={shakeKey} className={`card ${error ? "mi-shake" : ""}`}>
+      <div className={`card ${error ? "mi-shake" : ""}`}>
         {success ? (
           <div className="flex flex-col items-center py-8 text-center">
             <SuccessCheck size={72} label="Accesso riuscito!" />
@@ -73,7 +73,7 @@ export default function LoginPage() {
           <>
             <h1 className="poster text-4xl sm:text-5xl">Accedi</h1>
             <p className="mt-1 text-sm text-inchiostro/70">Bentornato/a a Creattività.</p>
-            {error && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+            {error && <p role="alert" className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
             <form onSubmit={submit} className="mt-6 space-y-4">
               <label>
                 <span className="label">Email</span>

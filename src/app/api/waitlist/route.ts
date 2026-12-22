@@ -10,6 +10,9 @@ const Body = z.object({
   participantLastName: z.string().trim().min(1).max(50),
   participantAge: z.number().int().min(10).max(14),
   extraInfo: z.string().trim().max(MAX_EXTRA_INFO).optional().nullable(),
+  healthConsent: z.boolean().optional(),
+}).refine((d) => !d.extraInfo?.trim() || d.healthConsent === true, {
+  message: "Per salvare le info in più (possibili dati sulla salute) serve il consenso esplicito del genitore/responsabile.",
 });
 
 /** GET /api/waitlist — le voci in lista d'attesa dell'utente corrente. */
@@ -80,6 +83,7 @@ export async function POST(req: NextRequest) {
         participantLastName: d.participantLastName,
         participantAge: d.participantAge,
         extraInfo: d.extraInfo?.trim() ? d.extraInfo.trim() : null,
+        healthConsentAt: d.extraInfo?.trim() ? new Date().toISOString() : null,
         status: "in_attesa",
       })
       .returning();

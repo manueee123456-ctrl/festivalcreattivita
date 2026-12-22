@@ -50,10 +50,11 @@ export default function Footer() {
             <li><Link className="underline" href="/valigia">Valigia del partecipante</Link></li>
             <li><Link className="underline" href="/backstage">Backstage segreto</Link></li>
           </ul>
-          <p className="font-bold mt-4 mb-2">Privacy e cookie</p>
+          <p className="font-bold mt-4 mb-2">Privacy, cookie e termini</p>
           <ul className="text-white/80 text-sm space-y-1">
             <li><Link className="underline" href="/privacy">Informativa privacy</Link></li>
             <li><Link className="underline" href="/cookie">Cookie policy</Link></li>
+            <li><Link className="underline" href="/termini">Termini e condizioni</Link></li>
             <li>
               <button type="button" className="underline" onClick={openCookieBanner}>
                 Preferenze cookie

@@ -26,6 +26,9 @@ const Participant = z.object({
     .min(10, "L'età deve essere tra 10 e 14 anni.")
     .max(14, "L'età deve essere tra 10 e 14 anni."),
   extraInfo: z.string().trim().max(MAX_EXTRA_INFO, `Le info in più sono troppo lunghe (max ${MAX_EXTRA_INFO} caratteri).`).optional().nullable(),
+  healthConsent: z.boolean().optional(),
+}).refine((p) => !p.extraInfo?.trim() || p.healthConsent === true, {
+  message: "Per salvare le info in più (possibili dati sulla salute) serve il consenso esplicito del genitore/responsabile.",
 });
 
 const Body = z.object({
@@ -149,6 +152,7 @@ export async function POST(req: NextRequest) {
             participantLastName: p.lastName,
             participantAge: p.age,
             extraInfo: p.extraInfo?.trim() ? p.extraInfo.trim() : null,
+            healthConsentAt: p.extraInfo?.trim() ? new Date().toISOString() : null,
             code: makeBookingCode(),
             groupCode,
           })
@@ -195,7 +199,7 @@ export async function POST(req: NextRequest) {
       firstName: b.participantFirstName ?? "",
       lastName: b.participantLastName ?? "",
       age: b.participantAge ?? 0,
-      extraInfo: b.extraInfo,
+      // extraInfo (possibili dati salute) NON va nell email di conferma (minimizzazione).
       code: b.code,
     }));
     await sendBookingConfirmationEmail(user.email, user.nome, result.workshop, undefined, emailParticipants).catch(

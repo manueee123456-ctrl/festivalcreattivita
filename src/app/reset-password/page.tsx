@@ -53,7 +53,7 @@ export default function ResetPasswordPage() {
             <p className="mt-1 text-sm text-inchiostro/70">
               Inserisci il codice di 6 cifre ricevuto via email (valido 10 minuti) e la nuova password.
             </p>
-            {error && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+            {error && <p role="alert" className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
             <form onSubmit={submit} className="mt-6 space-y-4">
               <label>
                 <span className="label">Email</span>

@@ -295,7 +295,7 @@ export default function AdminPage() {
       <h1 className="poster text-5xl sm:text-6xl">Pannello Admin</h1>
       <p className="mt-1 text-inchiostro/70">Solo per gli amministratori del festival.</p>
       {msg && <p className="mt-4 rounded-2xl bg-green-100 px-4 py-3 font-bold text-green-800">{msg}</p>}
-      {err && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 font-bold text-red-700">{err}</p>}
+      {err && <p role="alert" className="mt-4 rounded-2xl bg-red-100 px-4 py-3 font-bold text-red-700">{err}</p>}
 
       <div className="mt-6 flex flex-wrap gap-2">
         <button className={tabBtn("panoramica", "Panoramica")} onClick={() => setTab("panoramica")}>Panoramica</button>
@@ -370,7 +370,7 @@ export default function AdminPage() {
                 {w.phoneOnly && <p className="text-xs font-bold text-inchiostro/70">Solo telefono</p>}
                 <div className="flex gap-2 mt-1">
                   <button className="btn-ghost !py-1.5 !px-3 text-sm" onClick={() => startEdit(w)}>Modifica</button>
-                  <button className="btn-ghost !py-1.5 !px-3 text-sm !text-red-700" onClick={() => deleteWorkshop(w.id, w.titolo)}>Elimina</button>
+                  <button className="btn-ghost !py-1.5 !px-3 text-sm !text-danger" onClick={() => deleteWorkshop(w.id, w.titolo)}>Elimina</button>
                   <button className="btn-ghost !py-1.5 !px-3 text-sm" onClick={() => { setIscrittiWsId(w.id); setTab("iscritti"); loadIscritti(w.id); }}>Vedi iscritti →</button>
                 </div>
               </article>
@@ -520,7 +520,7 @@ export default function AdminPage() {
                 </div>
                 <p className="mt-1 text-sm text-inchiostro/70 line-clamp-3">{a.testo}</p>
                 <p className="mt-1 text-xs text-inchiostro/70">{new Date(a.createdAt).toLocaleDateString("it-IT")}</p>
-                <button className="btn-ghost !py-1.5 !px-3 text-sm !text-red-700 mt-2" onClick={() => eliminaAnnuncio(a.id)}>Elimina</button>
+                <button className="btn-ghost !py-1.5 !px-3 text-sm !text-danger mt-2" onClick={() => eliminaAnnuncio(a.id)}>Elimina</button>
               </article>
             ))}
           </div>
@@ -566,7 +566,7 @@ export default function AdminPage() {
                   </div>
                 )}
                 {s.descrizione && <p className="mt-1 text-sm text-inchiostro/70">{s.descrizione}</p>}
-                <button className="btn-ghost !py-1.5 !px-3 text-sm !text-red-700 mt-2" onClick={() => eliminaSponsor(s.id)}>Elimina</button>
+                <button className="btn-ghost !py-1.5 !px-3 text-sm !text-danger mt-2" onClick={() => eliminaSponsor(s.id)}>Elimina</button>
               </article>
             ))}
           </div>
@@ -576,7 +576,7 @@ export default function AdminPage() {
       {tab === "email" && (
         <form onSubmit={sendEmail} className="card mt-6 max-w-2xl">
           <h2 className="font-bold text-lg">Invia un&apos;email singola (via Brevo)</h2>
-          <p className="text-sm text-inchiostro/70 mt-1">Seleziona un utente registrato oppure digita un indirizzo email.</p>
+          <p className="text-sm text-inchiostro/70 mt-1">Seleziona un utente registrato oppure digita un indirizzo email. <strong>Solo comunicazioni di servizio legate al festival: vietato marketing o newsletter senza consenso separato.</strong> Non inserire dati sulla salute dei minori nelle email.</p>
           <div className="mt-4 space-y-3">
             <label><span className="label">Utente registrato</span>
               <select className="input" value={emailForm.userId} onChange={(e) => setEmailForm({ ...emailForm, userId: e.target.value, email: "" })}>

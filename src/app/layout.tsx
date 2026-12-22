@@ -67,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="it" className={`${fontDisplay.variable} ${fontSans.variable}`} suppressHydrationWarning>
       <body className="overflow-x-clip">
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <a href="#contenuto" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[100] focus:rounded-[4px] focus:bg-sole focus:px-4 focus:py-3 focus:font-extrabold focus:text-[#123240]">Salta al contenuto</a>
         <div className="sea-bar h-2 w-full" aria-hidden="true" />
         <ToastProvider>
           <ThemeProvider>
@@ -74,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <AuthProvider>
               <Navbar />
               <PromoStrip />
-              <main className="min-h-[70vh] overflow-x-clip">{children}</main>
+              <main id="contenuto" tabIndex={-1} className="min-h-[70vh] overflow-x-clip">{children}</main>
               <PosterAnimations />
               <SupportBanner />
               <Footer />

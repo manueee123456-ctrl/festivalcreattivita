@@ -56,5 +56,5 @@ export const ENIGMA_STEPS: EnigmaStep[] = [
 
 export const BACKSTAGE_SEGRETTO = {
   titolo: "🎉 Backstage sbloccato!",
-  testo: "Complimenti, hai risolto l'enigma! Ecco il dietro le quinte di Creattività: il festival nasce dai volontari civici Ci.Vi.Vo., dalla Scuola Di Duccio e dagli artigiani di Miramare, che per mesi preparano materiali, prove e sorprese. Il 4 settembre, dopo il Flash Mob per la pace, tutto lo staff si ritrova al Parco del Mare per un saluto collettivo: sei invitato/a anche tu. Grazie per aver giocato — ora goditi il festival da protagonista!",
+  testo: "Complimenti, hai risolto l'enigma! Ecco il dietro le quinte di Creattività: il festival nasce dai volontari civici Ci.Vi.Vo., dalla Scuola Di Duccio e dagli artigiani di Miramare, che per mesi preparano materiali, prove e sorprese. Questo è il finale del gioco: nessun ritrovo reale è organizzato qui, resta sempre con i tuoi genitori/responsabili durante il festival. Grazie per aver giocato — ora goditi il festival da protagonista!",
 };

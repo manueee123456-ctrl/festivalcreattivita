@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatedCheckbox, SuccessCheck } from "@/components/interactions/MicroInteractions";
+import { SuccessCheck } from "@/components/interactions/MicroInteractions";
 import { useToast } from "@/components/interactions/Toast";
 
 /**
@@ -23,7 +23,7 @@ export default function RegisterPage() {
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [shakeKey, setShakeKey] = useState(0);
+  const [, setShakeKey] = useState(0);
   // Ritorno al laboratorio scelto dopo iscrizione (popup Prenota):
   // solo percorsi interni, niente open redirect.
   const [next, setNext] = useState("/workshops");
@@ -49,7 +49,7 @@ export default function RegisterPage() {
       return;
     }
     if (!consenso) {
-      fail("Per iscriverti devi accettare l'informativa privacy.");
+      fail("Per iscriverti devi confermare di aver letto privacy e cookie policy e accettare i termini.");
       return;
     }
     setError("");
@@ -58,7 +58,7 @@ export default function RegisterPage() {
     const res = await fetch("/api/auth/register-request", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ ...form, parentDeclaration: genitore, privacyAck: consenso }),
     });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
@@ -102,7 +102,7 @@ export default function RegisterPage() {
     const res = await fetch("/api/auth/register-request", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ ...form, parentDeclaration: genitore, privacyAck: consenso }),
     });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
@@ -118,7 +118,7 @@ export default function RegisterPage() {
     <div className="mx-auto max-w-md px-4 py-12">
       <div className="sea-bar mb-0 h-2 w-full rounded-t-[4px]" aria-hidden="true" />
       {/* 10. Error state shake: la card trema a ogni errore */}
-      <div key={shakeKey} className={`card ${error ? "mi-shake" : ""}`}>
+      <div className={`card ${error ? "mi-shake" : ""}`}>
         {success ? (
           <div className="flex flex-col items-center py-8 text-center">
             <SuccessCheck size={72} label="Account creato!" />
@@ -128,7 +128,7 @@ export default function RegisterPage() {
           <>
             <h1 className="poster text-4xl sm:text-5xl">Iscriviti gratis</h1>
             <p className="mt-1 text-sm text-inchiostro/70">Un account per prenotare i laboratori del festival. Ti mandiamo un codice di verifica via email e un&apos;email di benvenuto.</p>
-            {error && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+            {error && <p role="alert" className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
             <form onSubmit={submitStep1} className="mt-6 space-y-4">
               <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                 <label>
@@ -153,13 +153,10 @@ export default function RegisterPage() {
                 <input type="checkbox" checked={genitore} onChange={(e) => setGenitore(e.target.checked)} required className="mt-1 h-5 w-5 shrink-0 accent-[#0D7A86]" />
                 <span>Sono un genitore/responsabile (o un maggiorenne) e creo l&apos;account per prenotare per ragazzi di 10–14 anni.</span>
               </label>
-              {/* 20. Checkbox check animata per il consenso privacy */}
-              <AnimatedCheckbox
-                checked={consenso}
-                onChange={setConsenso}
-                required
-                label="Ho letto l'informativa privacy e la cookie policy e acconsento al trattamento dei miei dati per la gestione delle prenotazioni del festival."
-              />
+              <label className="flex items-start gap-3 text-sm">
+                <input type="checkbox" checked={consenso} onChange={(e) => setConsenso(e.target.checked)} required className="mt-1 h-5 w-5 shrink-0 accent-[#0D7A86]" />
+                <span>Ho letto l&apos;<Link href="/privacy" className="font-bold text-mare underline">informativa privacy</Link> e la <Link href="/cookie" className="font-bold text-mare underline">cookie policy</Link> e accetto i <Link href="/termini" className="font-bold text-mare underline">termini e condizioni</Link>. I dati dell&apos;account servono per accesso, prenotazioni gratuite e QR di ingresso.</span>
+              </label>
               <button className="btn-primary w-full" disabled={busy}>{busy ? "Invio del codice…" : "Continua: invia il codice"}</button>
             </form>
             <p className="mt-4 text-sm text-center text-inchiostro/70">
@@ -173,7 +170,7 @@ export default function RegisterPage() {
               Abbiamo inviato un codice di 6 cifre a <strong>{form.email}</strong>. È valido per 10 minuti.
             </p>
             {info && <p className="mt-4 rounded-2xl bg-green-100 px-4 py-3 text-sm font-bold text-green-800">{info}</p>}
-            {error && <p className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+            {error && <p role="alert" className="mt-4 rounded-2xl bg-red-100 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
             <form onSubmit={submitStep2} className="mt-6 space-y-4">
               <label>
                 <span className="label">Codice di verifica (6 cifre)</span>

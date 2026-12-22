@@ -34,6 +34,9 @@ export async function POST(req: NextRequest) {
       nome?: string;
       cognome?: string;
       passwordHash?: string;
+      privacyAckAt?: string;
+      privacyVersion?: string;
+      parentDeclarationAt?: string;
     };
     if (!payload.nome || !payload.cognome || !payload.passwordHash) {
       return NextResponse.json({ error: "Registrazione scaduta. Ricomincia da capo." }, { status: 400 });
@@ -52,6 +55,9 @@ export async function POST(req: NextRequest) {
         email,
         passwordHash: payload.passwordHash,
         role: "user",
+        privacyAckAt: payload.privacyAckAt ?? null,
+        privacyVersion: payload.privacyVersion ?? null,
+        parentDeclarationAt: payload.parentDeclarationAt ?? null,
       })
       .returning();
     const user = inserted[0];

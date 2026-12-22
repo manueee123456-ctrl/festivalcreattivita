@@ -7,7 +7,7 @@ const Body = z.object({
   titolo: z.string().trim().min(3, "Il titolo è obbligatorio.").max(120),
   testo: z.string().trim().min(3, "Il testo è obbligatorio.").max(2000),
   badge: z.enum(["info", "avviso", "ok"]).default("info"),
-  imageUrl: z.string().trim().url("L'immagine deve essere un URL valido.").refine((v) => /^https?:\/\//i.test(v), { message: "L'immagine deve iniziare con http:// o https://." }).optional().nullable().or(z.literal("")),
+  imageUrl: z.string().trim().refine((v) => v === "" || (v.startsWith("/") && !v.startsWith("//")), { message: "Solo immagini locali del sito (percorso che inizia con /): niente URL esterni, per diritti e privacy." }).optional().nullable().or(z.literal("")),
 });
 
 /** POST /api/admin/announcements — solo admin: pubblica un annuncio. */

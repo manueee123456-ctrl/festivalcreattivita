@@ -103,7 +103,7 @@ html.dark .card {
 }
 html.dark .input {
   background-color: rgb(24 46 56);
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.45);
   color: rgb(var(--c-inchiostro));
 }
 html.dark .btn-ghost {
@@ -240,7 +240,7 @@ body {
     @apply bg-surface-raised rounded-[6px] border-2 border-inchiostro/10 p-6;
   }
   .input {
-    @apply w-full min-h-[48px] rounded-[4px] border-2 border-inchiostro/20 bg-surface-raised px-4 py-3 text-inchiostro outline-none focus:border-turchese-700 focus:ring-2 focus:ring-turchese/40;
+    @apply w-full min-h-[48px] rounded-[4px] border-2 border-inchiostro/50 bg-surface-raised px-4 py-3 text-inchiostro outline-none focus:border-turchese-700 focus:ring-2 focus:ring-turchese/40;
   }
   .label {
     @apply block text-sm font-bold mb-1.5;
@@ -498,3 +498,5 @@ button:not(:disabled):active, [role="button"]:active { transform: scale(0.97); }
 /* Footer: link e Preferenze cookie toccabili anche da telefono (≥44px),
    stessi link di desktop (parità mobile/desktop). */
 footer ul a, footer ul button { display: inline-flex; min-height: 44px; align-items: center; }
+
+.input::placeholder { color: rgb(var(--c-inchiostro) / 0.7); opacity: 1; }
