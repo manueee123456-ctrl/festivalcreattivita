@@ -72,8 +72,8 @@ npm run db:migrate    # applica la migration al DB Turso
 ```
 
 Tabelle create: `users`, `workshops`, `bookings`, `password_resets` (legacy, non
-usata: il reset ora usa codici OTP), `otp_codes`, `hype`, `waitlist`,
-`settings`, `announcements`, `sponsors`, `radio_messages`.
+usata: il reset ora usa codici OTP), `otp_codes`, `waitlist`,
+`settings`, `announcements`, `sponsors`.
 
 ## 5. Seed: admin + laboratori di esempio
 
@@ -134,9 +134,7 @@ Altri comandi: `npm run build`, `npm run start`, `npm run lint`.
 - **Pubblico:** home del festival, elenco laboratori filtrabile per giorno /
   categoria / luogo, ricerca per parola chiave, eventi speciali, luoghi del festival diffuso,
   mappa interattiva (`/mappa`, Leaflet + OpenStreetMap, con indicazioni e Metromare),
-  bacheca annunci (`/annunci`), sponsor e patrocini (`/sponsor`), diario del festival
-  (`/diario`, solo sul dispositivo, con esportazione), valigia del partecipante
-  (`/valigia`, checklist per tema), backstage segreto (`/backstage`, enigma a 5 passaggi),
+  bacheca annunci (`/annunci`), sponsor e patrocini (`/sponsor`),
   tracce audio del festival (player in home; i file `track1-4.mp3` vanno messi in
   `public/audio/`, senza autoplay), modalità scura e pulsante disattiva animazioni (in navbar),
   banner assistenza via email, informativa privacy e cookie (`/privacy`), pagina 404
@@ -160,9 +158,8 @@ Altri comandi: `npm run build`, `npm run start`, `npm run lint`.
   fotocamera (BarcodeDetector, dove supportato) oppure inserimento manuale del codice,
   con esito "accesso consentito / già registrato / accesso negato"; elenco prenotazioni
   per laboratorio con stato di ingresso; riepilogo affollamento.
-- **Staff Radio (`/radio`, solo admin/helper/controllori):** chat interna con
-  aggiornamento ogni 5 secondi e badge di notifica in navbar.
-- **Hype meter:** "mi piace / sono entusiasta" per attività (un voto per utente).
+- **Minimizzazione dati (22/12/2026):** niente hype, diario, valigia, backstage o
+  Staff Radio; dati personali solo account, prenotazioni e lista d'attesa.
 - **Admin (`/admin`, solo ruolo `admin`, protetto anche da `src/middleware.ts`):**
   statistiche (utenti, prenotazioni, tasso di riempimento, lista d'attesa),
   CRUD laboratori (inclusa l'opzione solo telefono), iscritti per laboratorio,
@@ -191,27 +188,25 @@ src/
     mie-prenotazioni/           Prenotazioni + QR personali + lista d'attesa + disdetta
     admin/                      Pannello admin (9 schede)
     controllore/                Controllo accessi QR + elenco + affollamento
-    radio/                      Staff Radio (chat interna)
     mappa/ sponsor/ annunci/    Mappa interattiva, sponsor e patrocini, bacheca
-    diario/ valigia/ backstage/ Diario, valigia, enigma a 5 passaggi
     privacy/                    Informativa privacy e cookie
     not-found.tsx               Pagina 404 personalizzata
     sitemap.ts robots.ts        Indicizzazione Google (niente Analytics)
     api/
       auth/{register-request,register-verify,login,logout,me,forgot-password,reset-password}/
-      workshops/  workshops/[id]/  workshops/[id]/hype/
+      workshops/  workshops/[id]/
       bookings/   bookings/[id]/  waitlist/  waitlist/[id]/
-      checkin/  radio/  controllore/riepilogo/
+      checkin/  controllore/riepilogo/
       settings/  announcements/  sponsors/
       admin/{stats,users,users/[id]/role,send-email,settings,announcements,announcements/[id],sponsors,sponsors/[id],workshops/[id]/bookings}/
-  components/  Navbar, Footer, WorkshopCard, BookingForm, QrCode, HypeMeter,
+  components/  Navbar, Footer, WorkshopCard, BookingForm, QrCode,
                AudioPlayer, FestivalMap, CookieBanner, PromoModal, SupportBanner,
                ThemeProvider, ThemeToggles
   db/          schema.ts (Drizzle), index.ts (client Turso), migrate.ts
   lib/         auth.ts (bcrypt + JWT + cookie, ruoli), brevo.ts, email.ts,
                otp.ts (codici 6 cifre, 10 min), settings.ts, codes.ts (QR),
-               waitlist.ts, seed-data.ts, valigia.ts, backstage.ts
-  middleware.ts                 Protezione /admin, /controllore, /radio, /mie-prenotazioni (jose)
+               waitlist.ts, seed-data.ts
+  middleware.ts                 Protezione /admin, /controllore, /mie-prenotazioni (jose)
 scripts/seed.ts                 Seed admin + 12 laboratori + impostazioni + sponsor + annuncio
 drizzle.config.ts  tailwind.config.ts  next.config.mjs
 ```

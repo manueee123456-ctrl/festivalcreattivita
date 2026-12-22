@@ -15,7 +15,7 @@ export default function NotFound() {
       <h1 className="poster mt-4 text-5xl sm:text-6xl">Pagina non trovata</h1>
       <p className="mt-2 text-inchiostro/75">
         Questa pagina non esiste (o è stata spostata). Forse stavi cercando un laboratorio,
-        la mappa o il diario del festival?
+        la mappa o i laboratori del festival?
       </p>
       <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
         <Link href="/" className="btn-primary">Torna alla home →</Link>

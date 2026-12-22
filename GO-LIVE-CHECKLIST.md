@@ -103,7 +103,7 @@ Mai mettere segreti in variabili `NEXT_PUBLIC_*`.
 2. Applicare migrazioni al database Turso vero e seed admin/laboratori.
 3. Deploy di anteprima e smoke test: registrazione OTP, reset password, prenotazione
    fino a 3 partecipanti (età 10–14), lista d'attesa con email, QR e controllo accessi,
-   ruoli, promo Diario/Backstage con "non mostrare più", cookie/privacy, Sponsor, mappa.
+   ruoli, cookie/privacy, Sponsor, mappa. Verificare che /diario, /valigia, /backstage e /radio diano 404.
 4. Verificare email reali Brevo (OTP, conferma, lista d'attesa) su un indirizzo di prova.
 5. Solo dopo ok esplicito: switch in produzione, verifica Search Console, invio sitemap.
 

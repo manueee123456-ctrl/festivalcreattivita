@@ -6,7 +6,6 @@ import Footer from "@/components/Footer";
 import { ToastProvider } from "@/components/interactions/Toast";
 import ThemeProvider from "@/components/ThemeProvider";
 import CookieBanner from "@/components/CookieBanner";
-import PromoStrip from "@/components/PromoStrip";
 import SupportBanner from "@/components/SupportBanner";
 import MusicProvider from "@/components/MusicProvider";
 import PosterAnimations from "@/components/PosterAnimations";
@@ -74,7 +73,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <MusicProvider>
               <AuthProvider>
               <Navbar />
-              <PromoStrip />
               <main id="contenuto" tabIndex={-1} className="min-h-[70vh] overflow-x-clip">{children}</main>
               <PosterAnimations />
               <SupportBanner />

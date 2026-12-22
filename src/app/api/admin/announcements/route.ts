@@ -13,7 +13,7 @@ const Body = z.object({
 /** POST /api/admin/announcements — solo admin: pubblica un annuncio. */
 export async function POST(req: NextRequest) {
   try {
-    const admin = await requireAdmin();
+    await requireAdmin();
     const parsed = Body.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dati non validi." }, { status: 400 });
@@ -26,7 +26,8 @@ export async function POST(req: NextRequest) {
         testo: d.testo,
         badge: d.badge,
         imageUrl: d.imageUrl ? d.imageUrl : null,
-        createdBy: admin.id,
+        // Nessun autore salvato: minimizzazione, solo contenuto pubblico.
+        createdBy: null,
       })
       .returning();
     return NextResponse.json({ announcement: inserted[0] }, { status: 201 });

@@ -533,62 +533,6 @@ export function DropdownMorph({
 }
 
 /* ------------------------------------------------------------------ */
-/* 18. Like button — cuore che scoppia, conteggio persistente         */
-/* ------------------------------------------------------------------ */
-export function LikeButton({ id, initialCount = 0 }: { id: string; initialCount?: number }) {
-  const key = `creattivita-like-${id}`;
-  const [liked, setLiked] = useState(false);
-  const [count, setCount] = useState(initialCount);
-  const [popKey, setPopKey] = useState(0);
-
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem(key) === "1") {
-        setLiked(true);
-        setCount((c) => c + 1);
-      }
-    } catch {
-      /* storage non disponibile: il like resta solo in memoria */
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function toggle() {
-    const next = !liked;
-    setLiked(next);
-    setCount((c) => c + (next ? 1 : -1));
-    setPopKey((k) => k + 1);
-    try {
-      if (next) window.localStorage.setItem(key, "1");
-      else window.localStorage.removeItem(key);
-    } catch {
-      /* ignora */
-    }
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-pressed={liked}
-      aria-label={liked ? "Non mi piace più" : "Mi piace"}
-      className={`flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-bold transition ${
-        liked ? "border-danger bg-danger/10 text-danger" : "border-inchiostro/10 bg-surface-raised text-inchiostro/70 hover:border-corallo/50"
-      }`}
-    >
-      <span key={popKey} className={popKey > 0 ? "mi-like-pop inline-block" : "inline-block"} aria-hidden>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill={liked ? "#FF6B4A" : "none"} stroke={liked ? "#FF6B4A" : "currentColor"} strokeWidth="2">
-          <path d="M12 21s-7.5-4.7-9.8-9.2C.6 8.6 2.6 5 6 5c2 0 3.2 1.1 4 2.2l2 2.2 2-2.2C14.8 6.1 16 5 18 5c3.4 0 5.4 3.6 3.8 6.8C19.5 16.3 12 21 12 21z" />
-        </svg>
-      </span>
-      <span key={`n-${count}`} className={popKey > 0 ? "mi-pop-in inline-block" : "inline-block"}>
-        {count}
-      </span>
-    </button>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* 19. Learn more hover — il link si espande e la freccia scivola    */
 /* ------------------------------------------------------------------ */
 export function LearnMore({

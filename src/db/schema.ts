@@ -105,19 +105,6 @@ export const MAX_EXTRA_INFO = 500;
 /** Partecipanti massimi per singola prenotazione (un account prenota fino a 3 ragazzi). */
 export const MAX_PARTECIPANTI_PER_PRENOTAZIONE = 3;
 
-/** Hype meter: "mi piace" / "sono entusiasta" per attività (un voto per utente). */
-export const hype = sqliteTable(
-  "hype",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-    workshopId: integer("workshop_id").notNull().references(() => workshops.id, { onDelete: "cascade" }),
-    level: text("level", { enum: ["mi_piace", "entusiasta"] }).notNull(),
-    createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
-  },
-  (t) => [uniqueIndex("hype_user_workshop_unique").on(t.userId, t.workshopId)],
-);
-
 /** Lista d'attesa: quando un'attività è piena. Avviso via email quando si libera un posto. */
 export const waitlist = sqliteTable("waitlist", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -165,25 +152,14 @@ export const sponsors = sqliteTable("sponsors", {
   createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
 });
 
-/** Staff Radio: chat interna solo admin / helper / controllori. */
-export const radioMessages = sqliteTable("radio_messages", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  testo: text("testo").notNull(),
-  createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
-});
-
 export const usersRelations = relations(users, ({ many }) => ({
   bookings: many(bookings),
   passwordResets: many(passwordResets),
-  hype: many(hype),
   waitlist: many(waitlist),
-  radioMessages: many(radioMessages),
 }));
 
 export const workshopsRelations = relations(workshops, ({ many }) => ({
   bookings: many(bookings),
-  hype: many(hype),
   waitlist: many(waitlist),
 }));
 
@@ -192,18 +168,9 @@ export const bookingsRelations = relations(bookings, ({ one }) => ({
   workshop: one(workshops, { fields: [bookings.workshopId], references: [workshops.id] }),
 }));
 
-export const hypeRelations = relations(hype, ({ one }) => ({
-  user: one(users, { fields: [hype.userId], references: [users.id] }),
-  workshop: one(workshops, { fields: [hype.workshopId], references: [workshops.id] }),
-}));
-
 export const waitlistRelations = relations(waitlist, ({ one }) => ({
   user: one(users, { fields: [waitlist.userId], references: [users.id] }),
   workshop: one(workshops, { fields: [waitlist.workshopId], references: [workshops.id] }),
-}));
-
-export const radioMessagesRelations = relations(radioMessages, ({ one }) => ({
-  user: one(users, { fields: [radioMessages.userId], references: [users.id] }),
 }));
 
 export const passwordResetsRelations = relations(passwordResets, ({ one }) => ({
@@ -217,11 +184,9 @@ export type NewWorkshop = typeof workshops.$inferInsert;
 export type Booking = typeof bookings.$inferSelect;
 export type OtpCode = typeof otpCodes.$inferSelect;
 export type PasswordReset = typeof passwordResets.$inferSelect;
-export type Hype = typeof hype.$inferSelect;
 export type WaitlistEntry = typeof waitlist.$inferSelect;
 export type Announcement = typeof announcements.$inferSelect;
 export type Sponsor = typeof sponsors.$inferSelect;
-export type RadioMessage = typeof radioMessages.$inferSelect;
 
 /** Categorie ufficiali del festival (usate in seed, filtri e form admin; modificabili dall'admin in Impostazioni). */
 export const CATEGORIE = [

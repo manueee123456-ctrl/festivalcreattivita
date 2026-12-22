@@ -16,7 +16,6 @@ export {
   ShimmerText,
   OrganicShimmer,
   DropdownMorph,
-  LikeButton,
   LearnMore,
   AnimatedCheckbox,
 } from "./MicroInteractions";

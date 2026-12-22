@@ -1,0 +1,105 @@
+// Contratti Rattle delle regole di prenotazione Creattività.
+// Sintassi seguita da rattle/docs/GUIDE.md del repo ufficiale
+// anthropics/rattle: #[total], requires/ensures con proposizioni AnTT,
+// `result`, `specs.` per il vocabolario in specs/Lib.antt, ghost field
+// per gli invarianti di tipo (esempio `Even` nella GUIDE).
+//
+// STATO: NON compilato e NON verificato. La toolchain Rattle richiede
+// 4-6 ore di bootstrap e 32 GiB di RAM (rattle/README.md ufficiale):
+// in questa VM non è fattibile. Questo file è la specifica dei
+// contratti da far controllare quando la toolchain ci sarà; le prove
+// andranno in proofs/ (il compilatore genera gli obiettivi `needs.*`).
+//
+// NON è una riscrittura del sito: il sito resta Next.js/TypeScript.
+// Qui c'è solo il nucleo aritmetico delle regole, in forma verificabile.
+
+#[derive(Drop)]
+pub struct Laboratorio {
+    pub capienza: u32,
+    pub posti_liberi: u32,
+    pub in_attesa: u32,
+    // Invariante: chi crea o modifica un Laboratorio deve provarlo,
+    // chi ne ha uno può darlo per vero. I posti sono u32, quindi
+    // negativi non possono esistere.
+    ghost ok: { posti_liberi ≤ capienza },
+}
+
+// Età di un partecipante: valida solo da 10 a 14 anni compresi.
+#[total]
+pub fn eta_valida(eta: u8) -> bool
+    ensures { result ≡ specs.eta_valida_bool eta }
+{
+    eta >= 10 && eta <= 14
+}
+
+// Una richiesta è valida se ha da 1 a 3 partecipanti e l'età
+// (di ciascun partecipante, controllata una per una) è 10-14.
+#[total]
+pub fn richiesta_valida(n: u32, eta: u8) -> bool
+    ensures {
+        (result ≡ true × specs.richiesta_valida n eta) ⊎
+        (result ≡ false)
+    }
+{
+    n >= 1 && n <= 3 && eta_valida(eta)
+}
+
+// Posti dopo una prenotazione riuscita da n partecipanti.
+// Il chiamante deve provare che i posti bastano (requires):
+// è il corrispettivo del WHERE posti_disponibili >= n nel SQL del
+// sito. ensures dice che i posti calano esattamente di n:
+// "posti prima = posti dopo + n", mai sotto zero.
+#[total]
+pub fn posti_dopo_prenotazione(posti_liberi: u32, n: u32) -> u32
+    requires { n ≤ posti_liberi }
+    ensures { posti_liberi ≡ result + n }
+{
+    posti_liberi - n
+}
+
+// Posti dopo una cancellazione: +1, ma mai sopra la capienza.
+// Corrispettivo del MIN(posti_totali, posti_disponibili + 1) del sito.
+#[total]
+pub fn posti_dopo_cancellazione(posti_liberi: u32, capienza: u32) -> u32
+    requires { posti_liberi ≤ capienza }
+    ensures {
+        result ≤ capienza ×
+        ((result ≡ posti_liberi + 1) ⊎ (result ≡ capienza))
+    }
+{
+    if posti_liberi < capienza {
+        posti_liberi + 1
+    } else {
+        posti_liberi
+    }
+}
+
+// Si entra in lista d'attesa solo a laboratorio pieno (0 posti),
+// come nel sito attuale.
+#[total]
+pub fn puo_entrare_in_attesa(posti_liberi: u32, eta: u8) -> bool
+    ensures {
+        (result ≡ true × posti_liberi ≡ 0 × specs.eta_valida eta) ⊎
+        (result ≡ false)
+    }
+{
+    posti_liberi == 0 && eta_valida(eta)
+}
+
+// Ogni voce in lista d'attesa è un partecipante: +1 esatto.
+#[total]
+pub fn in_attesa_dopo(in_attesa: u32) -> u32
+    requires { in_attesa < 4294967295 }
+    ensures { result ≡ in_attesa + 1 }
+{
+    in_attesa + 1
+}
+
+// NOTA sull'atomicità (ultimo posto, esattamente un successo):
+// questi contratti descrivono un passo alla volta. Che due richieste
+// contemporanee non prendano entrambe l'ultimo posto dipende da come
+// i passi vengono serializzati: nel sito lo fa l'UPDATE condizionato
+// atomico in transazione su Turso; in un programma Rattle servirebbe
+// un Mutex intorno a controllo+decremento (GUIDE, sezione Threads).
+// Il teorema "dopo il primo successo non resta posto per il secondo"
+// è in specs/Lib.antt: ultimo_posto_un_successo.

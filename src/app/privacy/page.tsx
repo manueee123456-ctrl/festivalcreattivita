@@ -26,7 +26,7 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="poster text-5xl sm:text-6xl">Informativa privacy</h1>
       <p className="mt-2 text-[15px] font-bold text-mare">
-        Ultimo aggiornamento: 19 dicembre 2026. Sintesi informativa, non consulenza legale.
+        Ultimo aggiornamento: 22 dicembre 2026. Sintesi informativa, non consulenza legale.
         Per i cookie vedi la <Link href="/cookie" className="underline">cookie policy</Link>.
       </p>
 
@@ -81,22 +81,13 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Email di servizio</strong> (verifica, conferma prenotazione, lista
-            d&apos;attesa, avvisi del festival): inviate tramite Brevo (vedi §5). Niente
-            newsletter di marketing senza un consenso separato.
+            d&apos;attesa, avvisi del festival): inviate tramite Brevo (vedi §5), con
+            tracciamento di aperture e click disattivato. Niente newsletter di marketing
+            senza un consenso separato.
           </li>
           <li>
-            <strong>Diario, valigia, backstage, tema, animazioni:</strong> restano solo sul tuo
-            dispositivo (localStorage), non arrivano ai nostri server. Vedi{" "}
-            <Link href="/cookie" className="font-bold text-mare underline">cookie policy</Link>.
-          </li>
-          <li>
-            <strong>Staff Radio:</strong> chat interna visibile solo allo staff autorizzato
-            (admin, helper, controllori).
-          </li>
-          <li>
-            <strong>Foto e video al festival:</strong>{" "}
-            <DaCompletare>se e come verranno scattate foto/video, liberatorie dei genitori,
-            dove saranno pubblicate</DaCompletare>.
+            <strong>Foto e video:</strong> il sito non raccoglie, carica o pubblica foto o
+            video dei partecipanti e gli organizzatori non scattano foto per il sito.
           </li>
           <li>
             <strong>Controllo accessi:</strong> codice QR personale e ora di ingresso
@@ -104,13 +95,10 @@ export default function PrivacyPage() {
             scansionare il QR non registra né invia immagini.
           </li>
           <li>
-            <strong>“Mi piace / Sono entusiasta” (hype):</strong> voto di interesse legato al tuo
-            account, un voto per laboratorio, mostrato solo come conteggio. Non è una recensione.
-          </li>
-          <li>
-            <strong>Ruoli staff e Staff Radio:</strong> alcuni account hanno ruoli (admin,
-            controllore, helper); i messaggi della radio interna restano visibili solo allo staff
-            autorizzato e non devono contenere dati dei minori.
+            <strong>Ruoli staff:</strong> alcuni account hanno ruoli (admin, controllore,
+            helper) per gestire prenotazioni e controllo accessi. Non ci sono chat interne,
+            voti, diari o altre funzioni che raccolgano dati personali oltre ad account e
+            prenotazioni.
           </li>
           <li>
             <strong>Log tecnici e anti-abuso:</strong> indirizzo IP usato temporaneamente per
@@ -126,8 +114,11 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          Non usiamo Google Analytics né altri strumenti di analytics, profilazione o
-          pubblicità. L&apos;indicizzazione su Google (SEO/Search Console) non è tracciamento
+          In sintesi: i dati personali degli utenti sono solo quelli di account,
+          prenotazioni e lista d&apos;attesa, salvati nel database Turso, oltre ai log tecnici
+          e alla corrispondenza sopra indicati. Non usiamo Google Analytics né altri
+          strumenti di analytics, profilazione, tracciamento o pubblicità, e non
+          tracciamo aperture o click delle email. L&apos;indicizzazione su Google (SEO/Search Console) non è tracciamento
           degli utenti e non installa cookie. OpenStreetMap, per le tile della mappa caricate
           solo col tuo consenso, agisce come titolare autonomo per quei dati tecnici.
         </p>
@@ -152,8 +143,7 @@ export default function PrivacyPage() {
           <li><strong>Turso</strong> — database (account, prenotazioni). <DaCompletare>regione del database e DPA</DaCompletare>.</li>
           <li>
             <strong>Brevo</strong> — email transazionali (OTP, conferme).{" "}
-            <DaCompletare>DPA accettato? Tracciamento aperture/click disattivato per le email
-            alle famiglie?</DaCompletare> Brevo può usare sub-responsabili anche fuori dallo
+<DaCompletare>DPA e regione</DaCompletare> Il tracciamento aperture/click è disattivato per decisione degli organizzatori. Brevo può usare sub-responsabili anche fuori dallo
             Spazio economico europeo con garanzie GDPR (clausole contrattuali standard/DPF).
           </li>
           <li>

@@ -50,8 +50,6 @@ export default function LoginPage() {
         router.push("/admin");
       } else if (data.user?.role === "controllore") {
         router.push("/controllore");
-      } else if (data.user?.role === "helper") {
-        router.push("/radio");
       } else {
         router.push("/");
       }

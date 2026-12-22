@@ -18,8 +18,7 @@ const RIGHE: [string, string, string, string][] = [
   ["creattivita_token", "Cookie tecnico HTTP-only", "Sessione di accesso (login)", "7 giorni"],
   ["creattivita_consenso_v1", "localStorage tecnico", "Ricorda la scelta cookie (Accetta/Rifiuta/Personalizza)", "6 mesi"],
   ["creattivita_tema / creattivita_noanim", "localStorage tecnico", "Preferenze tema chiaro/scuro e animazioni", "Finché non le cambi/cancelli"],
-  ["creattivita_diario_v1 / creattivita_valigia_v1 / creattivita_backstage_sbloccato", "localStorage tecnico", "Diario, checklist valigia e progresso backstage: restano sul tuo dispositivo", "Finché non li cancelli"],
-  ["creattivita_promo_nascondi / creattivita_supporto_chiuso / creattivita_radio_visto", "local/sessionStorage tecnico", "Non riproporre avvisi chiusi; ultima visita Staff Radio (solo staff)", "Sessione o finché non cancelli"],
+  ["creattivita_supporto_chiuso", "sessionStorage tecnico", "Non riproporre l'avviso assistenza chiuso", "Sessione"],
   ["Tile OpenStreetMap (tile.openstreetmap.org)", "Funzionalità di terze parti — solo con consenso", "Mappa interattiva Leaflet: il browser carica immagini mappa da OpenStreetMap", "Secondo le regole di OpenStreetMap"],
 ];
 
@@ -28,7 +27,7 @@ export default function CookiePage() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="poster text-5xl sm:text-6xl">Cookie policy</h1>
       <p className="mt-2 text-[15px] font-bold text-mare">
-        Ultimo aggiornamento: 19 dicembre 2026. Per il trattamento dei dati personali vedi
+        Ultimo aggiornamento: 22 dicembre 2026. Per il trattamento dei dati personali vedi
         l&apos;<Link href="/privacy" className="underline">informativa privacy</Link>.
       </p>
 
@@ -87,8 +86,6 @@ export default function CookiePage() {
         <p>
           Puoi cancellare cookie e localStorage dalle impostazioni del browser (privacy/
           cronologia): al prossimo accesso il banner ricomparirà e dovrai accedere di nuovo.
-          Diario e valigia, che vivono solo sul tuo dispositivo, andrebbero persi: esportali
-          prima se ti servono.
         </p>
       </section>
     </div>

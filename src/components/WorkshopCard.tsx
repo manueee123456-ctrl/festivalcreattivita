@@ -3,7 +3,6 @@
 import { CalendarDays, MapPin } from "lucide-react";
 import type { Workshop } from "@/db";
 import { CategoryArt } from "@/components/FestivalArt";
-import HypeMeter from "@/components/HypeMeter";
 import PrenotaButton from "@/components/PrenotaButton";
 
 /** Striscia in alto della card: un solo colore per categoria (palette mare). */
@@ -74,7 +73,6 @@ export default function WorkshopCard({ w }: { w: Workshop }) {
             ? "Prenotazione solo telefonica: contatta l'assistenza."
             : `${w.postiDisponibili} / ${w.postiTotali} posti disponibili`}
         </p>
-        <HypeMeter workshopId={w.id} />
         <div className="mt-auto pt-2">
           {passato ? (
             <span className="btn-ghost w-full" aria-disabled="true">Laboratorio già svolto</span>

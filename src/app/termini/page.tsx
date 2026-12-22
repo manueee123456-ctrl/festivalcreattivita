@@ -103,24 +103,26 @@ export default function TerminiPage() {
 
         <h2 className="poster text-3xl">8. Foto e video</h2>
         <p>
-          <DaCompletare>se verranno scattate foto/video durante il festival, con quali
-          liberatorie dei genitori e dove saranno pubblicate; in assenza di liberatoria, i minori
-          non devono essere fotografati in modo riconoscibile per pubblicazione</DaCompletare>.
+          Gli organizzatori non scattano foto dei partecipanti per il sito e il sito non
+          raccoglie o pubblica foto o video degli utenti. Resta fermo il rispetto della
+          privacy altrui per eventuali foto personali scattate dai partecipanti.
         </p>
 
         <h2 className="poster text-3xl">9. Uso del sito e dell&apos;account</h2>
         <p>
           Sei responsabile delle credenziali del tuo account e delle prenotazioni fatte con esso.
           Non è consentito usare il sito per prenotazioni false o in massa, tentare di accedere ad
-          aree riservate (admin, controllori, Staff Radio) o disturbare il servizio. Gli
+          aree riservate (admin e controllori) o disturbare il servizio. Gli
           organizzatori possono sospendere account usati in modo scorretto.
         </p>
 
         <h2 className="poster text-3xl">10. Contenuti e marchi</h2>
         <p>
           Testi, logo e grafica del festival appartengono ai rispettivi titolari. I loghi di
-          sponsor e patrocini sono dei rispettivi proprietari e sono mostrati per indicare il
-          loro sostegno al festival. Programma e laboratori mostrati sul sito prima della
+          sponsor e patrocini sono dei rispettivi proprietari e sono mostrati, con
+          autorizzazione confermata dagli organizzatori, per indicare il loro sostegno al
+          festival. La proiezione cinematografica in programma avviene con licenza di
+          proiezione pubblica degli organizzatori. Programma e laboratori mostrati sul sito prima della
           conferma ufficiale possono essere esempi in aggiornamento: fa fede la conferma degli
           organizzatori.
         </p>

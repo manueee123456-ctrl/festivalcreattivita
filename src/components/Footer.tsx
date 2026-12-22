@@ -46,9 +46,6 @@ export default function Footer() {
           <ul className="text-white/80 text-sm space-y-1">
             <li><Link className="underline" href="/annunci">Bacheca annunci</Link></li>
             <li><Link className="underline" href="/sponsor">Sponsor e patrocini</Link></li>
-            <li><Link className="underline" href="/diario">Diario del festival</Link></li>
-            <li><Link className="underline" href="/valigia">Valigia del partecipante</Link></li>
-            <li><Link className="underline" href="/backstage">Backstage segreto</Link></li>
           </ul>
           <p className="font-bold mt-4 mb-2">Privacy, cookie e termini</p>
           <ul className="text-white/80 text-sm space-y-1">

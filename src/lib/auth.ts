@@ -83,7 +83,7 @@ export async function requireAdmin(): Promise<User> {
   return user;
 }
 
-/** Staff del festival: admin, controllore QR o helper (es. per Staff Radio). */
+/** Staff del festival: admin, controllore QR o helper. */
 export async function requireStaff(): Promise<User> {
   const user = await requireUser();
   if (!(STAFF_ROLES as readonly string[]).includes(user.role)) {

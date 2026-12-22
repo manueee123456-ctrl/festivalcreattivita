@@ -8,14 +8,12 @@ import { jwtVerify } from "jose";
 const COOKIE_NAME = "creattivita_token";
 
 type Role = "user" | "admin" | "controllore" | "helper";
-const STAFF: Role[] = ["admin", "controllore", "helper"];
 const CONTROLLERS: Role[] = ["admin", "controllore"];
 
 /**
  * Protezione lato edge:
  * - /admin richiede una sessione con role === "admin";
  * - /controllore richiede admin o controllore;
- * - /radio richiede uno dei ruoli staff (admin, controllore, helper);
  * - /mie-prenotazioni richiede una sessione qualsiasi.
  * La verifica del ruolo nelle pagine/API resta affidata a requireAdmin() /
  * requireStaff() / requireController() lato server, perché il middleware
@@ -27,9 +25,8 @@ export async function middleware(req: NextRequest) {
 
   const isAdminRoute = pathname.startsWith("/admin");
   const isControllerRoute = pathname.startsWith("/controllore");
-  const isRadioRoute = pathname.startsWith("/radio");
   const isProtectedRoute =
-    isAdminRoute || isControllerRoute || isRadioRoute || pathname.startsWith("/mie-prenotazioni");
+    isAdminRoute || isControllerRoute || pathname.startsWith("/mie-prenotazioni");
 
   if (!isProtectedRoute) return NextResponse.next();
 
@@ -54,11 +51,6 @@ export async function middleware(req: NextRequest) {
       url.pathname = "/";
       return NextResponse.redirect(url);
     }
-    if (isRadioRoute && !(role && STAFF.includes(role))) {
-      const url = req.nextUrl.clone();
-      url.pathname = "/";
-      return NextResponse.redirect(url);
-    }
   } catch {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
@@ -72,5 +64,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/controllore/:path*", "/radio/:path*", "/mie-prenotazioni/:path*"],
+  matcher: ["/admin/:path*", "/controllore/:path*", "/mie-prenotazioni/:path*"],
 };

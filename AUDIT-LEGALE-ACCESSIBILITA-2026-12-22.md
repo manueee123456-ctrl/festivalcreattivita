@@ -6,7 +6,7 @@
 
 ## Verdict: NO-GO for public launch with real bookings today
 
-The technical base is good (no analytics/profiling, self-hosted fonts, consent-gated map, parent-account model, OTP, rate limits). But launch is blocked by facts only Manuel/the organizers can supply and confirm — above all **who the data controller legally is**, a **real monitored contact email**, **retention periods**, **written sponsor/patronage confirmations**, **film rights**, and **replacing or labelling the example programme**. Code fixes below were applied and verified; the remaining items are decisions/data, not code.
+The technical base is good (no analytics/profiling, self-hosted fonts, consent-gated map, parent-account model, OTP, rate limits). But launch is blocked by facts only Manuel/the organizers can supply and confirm — above all **who the data controller legally is**, a **real monitored contact email**, **retention periods**, the **example programme** (sponsor logos and film licence confirmed by Manuel 22/12/2026), and **replacing or labelling the example programme**. Code fixes below were applied and verified; the remaining items are decisions/data, not code.
 
 ---
 
@@ -84,9 +84,22 @@ Changes are material (terms, health consent, consent recording, a11y). Demo arti
 **Must fix/decide before real bookings:**
 1. Controller identity, seat, CF/P.IVA, roles of Scuola/Istituto/Comune; real monitored privacy/contact email (+ phone if phone-only).
 2. Retention periods + purge procedure; Brevo tracking off + DPAs/regions (Netlify/Turso/Brevo).
-3. Photo/video policy + parental releases; minor supervision/handover, liability/insurance.
-4. Written sponsor/patronage/logo confirmations or removal; film licence or removal.
+3. Minor supervision/handover, liability/insurance. (No photos: Manuel 22/12/2026.)
+4. Sponsor logos confirmed and film licence held (Manuel 22/12/2026) — keep evidence on file.
 5. Confirmed programme/dates/venues or “in confirmation” mode with bookings off; remove seed data from production DB.
 6. Mixkit per-track evidence + live-performance check; FDC logo provenance file.
-7. Apply migration 0004 (+ earlier 0003) to real Turso; Netlify credits + 5 env vars + MP3 upload; then smoke home/sponsor/login/OTP/booking.
+7. Apply migrations 0003, 0004 and 0005 (drops hype/radio_messages) to real Turso; Netlify credits + 5 env vars + MP3 upload; then smoke home/sponsor/login/OTP/booking.
 8. Keyboard + screen-reader pass; align demo/apps; legal professional review of final texts.
+
+
+---
+
+## Addendum 22/12/2026 — Manuel decisions implemented (same day)
+
+Manuel decided: tracking/data only for bookings (names etc. in Turso), no Brevo tracking, organizers control practically nothing beyond bookings, **no photos**, **sponsor logos confirmed**, **film licence held**, and then: **"Togli quelle funzioni"** — remove the non-booking functions rather than merely declaring bookings in privacy.
+
+Implemented in source:
+- **Removed hype** (UI on workshop list/cards, `/api/workshops/[id]/hype`, `hype` table from schema), **diary** (`/diario`), **suitcase** (`/valigia` + lib), **backstage** (`/backstage` + lib), **Staff Radio** (`/radio`, `/api/radio`, `radio_messages` table, navbar badge/polling, middleware route, helper login redirect), **promo strip** promoting diary/backstage, dead LikeButton local-storage code, and all nav/footer/home/sitemap/robots references. Migration `drizzle/0005_drop_non_booking_features.sql` drops `hype` and `radio_messages` on the real Turso DB.
+- Announcements no longer store author id; public API returns content fields only.
+- Privacy/cookie/terms updated truthfully: personal data essentially account + bookings/waitlist in Turso (plus OTP, check-in timestamp, staff roles, technical IP/hosting logs and correspondence, all declared); no analytics/profiling/tracking; Brevo open/click tracking declared disabled per organizers' decision (**Manuel must ensure the Brevo account setting is actually off**); no photos collected/published by the site; sponsor logos shown with authorization confirmed by Manuel 22/12/2026; film public-screening licence held per Manuel 22/12/2026.
+- Blockers closed by Manuel's confirmations: photo policy/releases, sponsor logo authorization, film licence. Remaining go/no-go: controller identity/contact, retention/purge, processor DPAs/regions + Brevo tracking setting verified off in account, minor supervision/insurance, confirmed programme vs example seed, music/FDC-logo evidence, migrations 0003+0004+0005 on Turso, Netlify credits/env/MP3s, keyboard/screen-reader pass, demo/app alignment, legal review.

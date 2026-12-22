@@ -1,0 +1,176 @@
+-- Specifiche AnTT delle regole di prenotazione Creattività.
+-- Sintassi seguita dai documenti ufficiali anthropics/rattle:
+--   rattle/docs/GUIDE.md (contratti, specs/, abbrev, cond/ltb, ×, ⊎, ≡, →)
+--   antt/docs/primer.md  (record, data, omega, unfolding, ¬, ⊥)
+-- STATO: NON verificata con AnTT. La toolchain non è stata compilata
+-- (vedi ../README.md): nomi del prelude e termini di prova (omega) sono
+-- quelli documentati, ma vanno confermati dal checker quando sarà
+-- disponibile. Nessun assioma dichiarato: niente è "assunto vero".
+
+from Prim.Native.Nat use ℕ
+
+from native.Bool use ltb
+
+from std.Bool use cond
+
+-- ---------------------------------------------------------------------
+-- Stato di un laboratorio.
+-- I posti sono numeri naturali (ℕ): un numero negativo non esiste
+-- proprio come valore, quindi "posti mai negativi" è nel tipo.
+-- Il campo `ok` è la prova, portata dentro lo stato, che i posti
+-- liberi non superano mai la capienza.
+-- ---------------------------------------------------------------------
+
+pub record Laboratorio : Type 0 where
+
+  pub capienza : ℕ
+
+  pub posti_liberi : ℕ
+
+  pub in_attesa : ℕ
+
+  pub ok : posti_liberi ≤ capienza
+
+-- Esiti possibili di una richiesta di prenotazione.
+
+data Esito : Type 0 where
+
+  confermata : Esito
+
+  lista_attesa : Esito
+
+  rifiutata : Esito
+
+-- ---------------------------------------------------------------------
+-- Regole sulla richiesta: età 10-14, da 1 a 3 partecipanti.
+-- (Nel sito: ETA_PARTECIPANTI = [10,11,12,13,14] e
+--  MAX_PARTECIPANTI_PER_PRENOTAZIONE = 3 in src/db/schema.ts.
+--  L'età qui è quella di UN partecipante: la regola va applicata
+--  a ogni partecipante della richiesta, come fa zod in
+--  src/app/api/bookings/route.ts.)
+-- ---------------------------------------------------------------------
+
+abbrev pub eta_valida : ℕ → Type 0
+
+eta_valida eta = (10 ≤ eta) × (eta ≤ 14)
+
+-- Versione booleana, per i contratti Rattle che restituiscono bool.
+-- cond/ltb sono quelli dell'esempio `larger` nella GUIDE ufficiale.
+
+abbrev pub eta_valida_bool : ℕ → Bool
+
+eta_valida_bool eta = cond (ltb eta 10) false (cond (ltb 14 eta) false true)
+
+abbrev pub richiesta_valida : ℕ → ℕ → Type 0
+
+richiesta_valida n eta = (1 ≤ n) × (n ≤ 3) × eta_valida eta
+
+-- ---------------------------------------------------------------------
+-- Prenotazione riuscita.
+-- Si scrive "posti prima = posti dopo + n" invece di una sottrazione:
+-- così non serve nessun numero negativo e l'equazione dice già che
+-- i posti calano esattamente di n, né più né meno.
+-- ---------------------------------------------------------------------
+
+abbrev pub puo_prenotare : Laboratorio → ℕ → ℕ → Type 0
+
+puo_prenotare s n eta = richiesta_valida n eta × (n ≤ s.posti_liberi)
+
+abbrev pub dopo_prenotazione : Laboratorio → Laboratorio → ℕ → Type 0
+
+dopo_prenotazione s s2 n =
+  (s2.capienza ≡ s.capienza) ×
+  (s.posti_liberi ≡ s2.posti_liberi + n) ×
+  (s2.in_attesa ≡ s.in_attesa)
+
+-- ---------------------------------------------------------------------
+-- Lista d'attesa: solo quando il laboratorio è pieno (0 posti liberi),
+-- una voce per partecipante. È la regola attuale del sito
+-- (src/app/api/waitlist/route.ts rifiuta se postiDisponibili > 0).
+-- Nota: con 1 posto libero e richiesta da 3, oggi la prenotazione
+-- fallisce ma la lista d'attesa è chiusa: vedi README.md.
+-- ---------------------------------------------------------------------
+
+abbrev pub puo_entrare_in_attesa : Laboratorio → ℕ → Type 0
+
+puo_entrare_in_attesa s eta = eta_valida eta × (s.posti_liberi ≡ 0)
+
+abbrev pub dopo_lista_attesa : Laboratorio → Laboratorio → Type 0
+
+dopo_lista_attesa s s2 =
+  (s2.capienza ≡ s.capienza) ×
+  (s2.posti_liberi ≡ s.posti_liberi) ×
+  (s2.in_attesa ≡ s.in_attesa + 1)
+
+-- ---------------------------------------------------------------------
+-- Cancellazione: libera esattamente un posto, mai sopra la capienza.
+-- Nel sito è SQL: posti = MIN(posti_totali, posti + 1).
+-- Qui `minimo` è definito con cond/ltb come `larger` nella GUIDE.
+-- ---------------------------------------------------------------------
+
+abbrev pub minimo : ℕ → ℕ → ℕ
+
+minimo a b = cond (ltb a b) a b
+
+abbrev pub dopo_cancellazione : Laboratorio → Laboratorio → Type 0
+
+dopo_cancellazione s s2 =
+  (s2.capienza ≡ s.capienza) ×
+  (s2.posti_liberi ≡ minimo s.capienza (s.posti_liberi + 1)) ×
+  (s2.in_attesa ≡ s.in_attesa)
+
+-- ---------------------------------------------------------------------
+-- Teoremi da far controllare ad AnTT (termini di prova proposti:
+-- omega è la tattica documentata per l'aritmetica lineare su ℕ).
+-- NON ancora controllati: vedi README.md.
+-- ---------------------------------------------------------------------
+
+-- 1. I posti liberi non superano mai la capienza (e, essendo ℕ,
+--    non sono mai negativi).
+pub posti_entro_capienza : (s : Laboratorio) → s.posti_liberi ≤ s.capienza
+
+posti_entro_capienza s = s.ok
+
+-- 2. Ultimo posto, esattamente un successo: se resta 1 posto e una
+--    prenotazione da 1 riesce, dopo non resta posto per un'altra.
+--    Questo parla di passi in sequenza: che due richieste
+--    contemporanee diventino due passi in sequenza lo deve garantire
+--    l'implementazione (nel sito: UPDATE condizionato atomico
+--    ... WHERE posti_disponibili >= n, in transazione; in Rattle
+--    servirebbe un Mutex, vedi GUIDE "Threads").
+pub ultimo_posto_un_successo :
+  (s s2 : Laboratorio) → s.posti_liberi ≡ 1 → dopo_prenotazione s s2 1 →
+  ¬ (1 ≤ s2.posti_liberi)
+
+unfolding dopo_prenotazione
+
+ultimo_posto_un_successo s s2 h passo = omega
+
+-- 3. Stessa cosa detta come impossibilità di due successi di fila
+--    sull'ultimo posto.
+pub due_successi_sull_ultimo_posto_impossibili :
+  (s s2 s3 : Laboratorio) → s.posti_liberi ≡ 1 →
+  dopo_prenotazione s s2 1 → dopo_prenotazione s2 s3 1 → ⊥
+
+unfolding dopo_prenotazione
+
+due_successi_sull_ultimo_posto_impossibili s s2 s3 h passo1 passo2 = omega
+
+-- 4. La cancellazione non fa superare la capienza.
+pub cancellazione_entro_capienza :
+  (s s2 : Laboratorio) → dopo_cancellazione s s2 →
+  s2.posti_liberi ≤ s2.capienza
+
+unfolding dopo_cancellazione, minimo
+
+cancellazione_entro_capienza s s2 passo = omega
+
+-- 5. Chi entra in lista d'attesa lo fa solo a laboratorio pieno:
+--    se ci fosse un posto libero, la condizione è falsa.
+pub attesa_solo_se_pieno :
+  (s : Laboratorio) → (eta : ℕ) → puo_entrare_in_attesa s eta →
+  s.posti_liberi ≡ 0
+
+unfolding puo_entrare_in_attesa
+
+attesa_solo_se_pieno s eta h = h.1

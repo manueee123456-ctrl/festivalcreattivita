@@ -6,7 +6,6 @@ import type { Workshop } from "@/db";
 import BookingForm from "@/components/BookingForm";
 import { GuidaLoginPopup } from "@/components/PrenotaButton";
 import Reveal from "@/components/Reveal";
-import HypeMeter from "@/components/HypeMeter";
 import { CATEGORIA_COLORI } from "@/components/WorkshopCard";
 import {
   ClearableInput,
@@ -298,9 +297,6 @@ export default function WorkshopsPage() {
                                   : `${w.postiDisponibili} / ${w.postiTotali} posti liberi`}
                         </span>
                       </p>
-                      <div className="mt-2">
-                        <HypeMeter workshopId={w.id} />
-                      </div>
                     </div>
                     <div className="col-span-2 sm:col-span-1 sm:pt-1">
                       {passato ? (

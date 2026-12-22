@@ -12,12 +12,9 @@ import PrenotaButton from "@/components/PrenotaButton";
 import { LOGO_FESTIVAL_DATA_URI } from "@/lib/logo-data";
 import {
   ArrowRight,
-  Backpack,
-  BookOpen,
   ChefHat,
   Clapperboard,
   Drama,
-  KeyRound,
   MapPin,
   Palette,
   Sprout,
@@ -431,46 +428,6 @@ export default async function Home() {
         </Reveal>
         <div className="mt-6">
           <AudioPlayer />
-        </div>
-      </section>
-
-      {/* ============ DIARIO / VALIGIA / BACKSTAGE ============ */}
-      <section className="mx-auto max-w-6xl px-4 py-10">
-        <Reveal>
-          <h2 className="poster text-4xl sm:text-5xl">Vivi il festival fino in fondo</h2>
-        </Reveal>
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {[
-            {
-              href: "/diario",
-              titolo: "Diario del festival",
-              testo: "Segna le attività fatte, scrivi le tue note e portati a casa il ricordo: puoi anche esportarlo.",
-              Icon: BookOpen,
-              tile: "bg-cielo text-inchiostro",
-            },
-            {
-              href: "/valigia",
-              titolo: "Valigia del partecipante",
-              testo: "La checklist di cosa portare, diversa per ogni tema di laboratorio.",
-              Icon: Backpack,
-              tile: "bg-sabbia text-inchiostro",
-            },
-            {
-              href: "/backstage",
-              titolo: "Backstage segreto",
-              testo: "Un enigma in 5 passaggi: risolvilo e sblocca il dietro le quinte del festival.",
-              Icon: KeyRound,
-              tile: "border-t-[6px] border-t-mare bg-surface-raised text-inchiostro",
-            },
-          ].map((c) => (
-            <Reveal key={c.href} className="h-full">
-              <Link href={c.href} className={`tile tile-hover block h-full p-6 ${c.tile}`}>
-                <c.Icon className="h-9 w-9" aria-hidden />
-                <h3 className="poster mt-3 text-2xl">{c.titolo}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed opacity-90">{c.testo}</p>
-              </Link>
-            </Reveal>
-          ))}
         </div>
       </section>
 

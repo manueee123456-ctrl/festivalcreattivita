@@ -1,0 +1,11 @@
+# Forma seguita da rattle/docs/GUIDE.md (esempio rattle_binary) e
+# dall'esempio rattle_library nella sezione Axioms della stessa GUIDE.
+# NON provato: la toolchain non è stata compilata (vedi README.md).
+# Per usarlo da un proprio modulo Bazel la GUIDE rimanda a tests/outside
+# del repo ufficiale; nome/deps andranno confermati lì.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "prenotazioni",
+    deps = ["@rattle//library/std"],
+)

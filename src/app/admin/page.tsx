@@ -419,7 +419,7 @@ export default function AdminPage() {
           <h2 className="font-bold text-lg">Ruoli degli utenti ({users.length})</h2>
           <p className="text-sm text-inchiostro/70 mt-1">
             <strong>Admin</strong>: tutto il pannello. <strong>Controllore</strong>: controllo accessi QR.{" "}
-            <strong>Helper</strong>: Staff Radio e supporto. <strong>Utente</strong>: prenotazioni.
+            <strong>Helper</strong>: supporto allo staff, senza accesso a prenotazioni o controlli QR. <strong>Utente</strong>: prenotazioni.
             Non puoi cambiare il tuo ruolo né togliere l&apos;admin all&apos;ultimo amministratore.
           </p>
           <div className="mt-4 space-y-2">

@@ -6,18 +6,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { LOGO_FESTIVAL_DATA_URI } from "@/lib/logo-data";
 import ThemeToggles from "@/components/ThemeToggles";
 import { useMusic } from "@/components/MusicProvider";
-import { Menu, Music, Pause, Play, Radio, X } from "lucide-react";
+import { Menu, Music, Pause, Play, X } from "lucide-react";
 import { useAuthDialog } from "@/components/AuthDialog";
 
 type Role = "user" | "admin" | "controllore" | "helper";
 type Me = { id: number; nome: string; cognome: string; email: string; role: Role };
 
-const STAFF: Role[] = ["admin", "controllore", "helper"];
-
 export default function Navbar() {
   const [me, setMe] = useState<Me | null>(null);
   const [open, setOpen] = useState(false);
-  const [radioNuovi, setRadioNuovi] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const musica = useMusic();
@@ -39,32 +36,6 @@ export default function Navbar() {
       .catch(() => setMe(null));
   }, [pathname]);
 
-  // Notifica Staff Radio: se c'è un messaggio più recente dell'ultima visita alla radio.
-  useEffect(() => {
-    if (!me || !STAFF.includes(me.role)) {
-      setRadioNuovi(false);
-      return;
-    }
-    let stop = false;
-    async function check() {
-      try {
-        const res = await fetch("/api/radio?latest=1");
-        if (!res.ok) return;
-        const data = await res.json();
-        if (stop || !data.latestAt) return;
-        const visto = localStorage.getItem("creattivita_radio_visto");
-        setRadioNuovi(!visto || new Date(data.latestAt).getTime() > new Date(visto).getTime());
-      } catch {
-        /* radio non disponibile */
-      }
-    }
-    check();
-    const t = window.setInterval(check, 30000);
-    return () => {
-      stop = true;
-      window.clearInterval(t);
-    };
-  }, [me, pathname]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -75,7 +46,6 @@ export default function Navbar() {
 
   const link = "px-3 py-2.5 rounded-[4px] font-bold hover:bg-cielo/50 min-h-[44px] inline-flex items-center";
   const close = () => setOpen(false);
-  const isStaff = me ? STAFF.includes(me.role) : false;
   const isController = me?.role === "admin" || me?.role === "controllore";
   return (
     <header className="sticky top-0 z-50 bg-crema/95 backdrop-blur border-b-2 border-inchiostro/15">
@@ -127,20 +97,10 @@ export default function Navbar() {
           <Link className={link} href="/#luoghi" onClick={close}>Luoghi</Link>
           <Link className={link} href="/#eventi" onClick={close}>Eventi speciali</Link>
           <Link className={link} href="/sponsor" onClick={close}>Sponsor</Link>
-          <Link className={link} href="/diario" onClick={close}>Diario</Link>
-          <Link className={link} href="/valigia" onClick={close}>Valigia</Link>
           {me ? (
             <>
               <span className="px-3 pt-3 text-xs font-bold uppercase tracking-wide text-inchiostro/70 lg:hidden">La tua area</span>
               <Link className={link} href="/mie-prenotazioni" onClick={close}>Le mie prenotazioni</Link>
-              {isStaff && (
-                <Link className={link} href="/radio" onClick={close}>
-                  <Radio className="mr-1.5 h-4 w-4" aria-hidden /> Staff Radio
-                  {radioNuovi && (
-                    <span className="ml-1 inline-block h-2.5 w-2.5 rounded-[2px] bg-corallo" aria-label="Nuovi messaggi" title="Nuovi messaggi nella Staff Radio" />
-                  )}
-                </Link>
-              )}
               {isController && <Link className={link} href="/controllore" onClick={close}>Controlli accessi</Link>}
               {me.role === "admin" && <Link className={link} href="/admin" onClick={close}>Admin</Link>}
               <span className="px-3 py-2 text-sm font-bold">Ciao, {me.nome}</span>
